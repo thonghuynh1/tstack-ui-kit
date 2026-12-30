@@ -31,7 +31,8 @@
     "test": "vitest run --project app --project lint",
     "test:watch": "vitest",
     "dev": "vite",
-    "preview:build": "vite build --outDir dist-preview"
+    "preview:build": "vite build --outDir dist-preview",
+    "release": "node scripts/release.ts"
   },
   "dependencies": {
     "@tailwindcss/vite": "^4.3.5",
