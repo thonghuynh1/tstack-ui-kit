@@ -9,7 +9,10 @@ export {
   CardTitle,
   type CardProps,
 } from "./components/card.tsx";
+export { Dialog, type DialogProps } from "./components/dialog.tsx";
 export { Input, type InputProps } from "./components/input.tsx";
+export { MultiSelect, type MultiSelectProps } from "./components/multi-select.tsx";
+export { Select, type SelectItemOption, type SelectProps } from "./components/select.tsx";
 export { Textarea, type TextareaProps } from "./components/textarea.tsx";
 export { ThemeProvider, useTheme, type ThemeContextValue, type ThemeProviderProps } from "./lib/theme.ts";
 export { ThemeToggle, type ThemeToggleProps } from "./components/theme-toggle.tsx";

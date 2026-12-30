@@ -26,8 +26,44 @@ declare function CardTitle({ className, ...props }: ComponentProps<"div">): JSX.
 declare function CardDescription({ className, ...props }: ComponentProps<"div">): JSX.Element;
 declare function CardContent({ className, ...props }: ComponentProps<"div">): JSX.Element;
 declare function CardFooter({ className, ...props }: ComponentProps<"div">): JSX.Element;
+interface DialogProps {
+  readonly open: boolean;
+  readonly onOpenChange: (open: boolean) => void;
+  readonly title: string;
+  readonly description?: string;
+  readonly children: ReactNode;
+  readonly footer?: ReactNode;
+  readonly className?: string;
+}
+declare function Dialog({ children, className, description, footer, onOpenChange, open, title }: DialogProps): JSX.Element;
 type InputProps = ComponentProps<"input">;
 declare function Input({ className, defaultValue, type, value, ...props }: InputProps): JSX.Element;
+interface SelectItemOption {
+  readonly value: string;
+  readonly label: string;
+  readonly disabled?: boolean;
+}
+interface SelectProps {
+  readonly items: readonly SelectItemOption[];
+  readonly value: string;
+  readonly onValueChange: (value: string) => void;
+  readonly placeholder?: string;
+  readonly disabled?: boolean;
+  readonly "aria-label"?: string;
+  readonly className?: string;
+}
+declare function Select({ "aria-label": ariaLabel, className, disabled, items, onValueChange, placeholder, value }: SelectProps): JSX.Element;
+interface MultiSelectProps {
+  readonly items: readonly SelectItemOption[];
+  readonly value: readonly string[];
+  readonly onValueChange: (value: string[]) => void;
+  readonly placeholder?: string;
+  readonly emptyText?: string;
+  readonly disabled?: boolean;
+  readonly "aria-label"?: string;
+  readonly className?: string;
+}
+declare function MultiSelect({ "aria-label": ariaLabel, className, disabled, emptyText, items, onValueChange, placeholder, value }: MultiSelectProps): JSX.Element;
 type TextareaProps = ComponentProps<"textarea">;
 declare function Textarea({ className, defaultValue, onSubmit, value, ...props }: TextareaProps): JSX.Element;
 declare const TSTACK_THEME_STORAGE_KEY = "tstack-ui:theme";
@@ -65,5 +101,5 @@ interface ThemeToggleProps extends Omit<ComponentProps<"button">, "children"> {
 }
 declare function ThemeToggle({ "aria-label": ariaLabel, className, label, onClick, type, ...props }: ThemeToggleProps): JSX.Element;
 declare function cn(...inputs: ClassValue[]): string;
-export { Badge, type BadgeProps, type BadgeVariant, Button, type ButtonProps, type ButtonSize, type ButtonVariant, Card, CardContent, CardDescription, CardFooter, CardHeader, type CardProps, CardTitle, Input, type InputProps, type ResolvedThemeMode, type StoredThemeState, TSTACK_THEME_STORAGE_KEY, Textarea, type TextareaProps, type ThemeContextValue, type ThemeId, type ThemeMode, ThemeProvider, type ThemeProviderProps, ThemeToggle, type ThemeToggleProps, applyStoredTheme, cn, parseStoredTheme, resolveDarkMode, themes, useTheme };
+export { Badge, type BadgeProps, type BadgeVariant, Button, type ButtonProps, type ButtonSize, type ButtonVariant, Card, CardContent, CardDescription, CardFooter, CardHeader, type CardProps, CardTitle, Dialog, type DialogProps, Input, type InputProps, MultiSelect, type MultiSelectProps, type ResolvedThemeMode, Select, type SelectItemOption, type SelectProps, type StoredThemeState, TSTACK_THEME_STORAGE_KEY, Textarea, type TextareaProps, type ThemeContextValue, type ThemeId, type ThemeMode, ThemeProvider, type ThemeProviderProps, ThemeToggle, type ThemeToggleProps, applyStoredTheme, cn, parseStoredTheme, resolveDarkMode, themes, useTheme };
 ```

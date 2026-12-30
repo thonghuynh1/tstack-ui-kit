@@ -1,175 +1,24 @@
 import {
-  Badge,
-  Button,
-  Card,
-  CardContent,
-  CardDescription,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-  Input,
-  Textarea,
-} from "../src/index.ts";
-import type { BadgeVariant, ButtonSize, ButtonVariant } from "../src/index.ts";
+  BADGE_VARIANTS,
+  BUTTON_SIZES,
+  BUTTON_VARIANTS,
+  FIRST_INDEX,
+  VariantsShowcase,
+  hasOverridePair,
+  queryRequiredElement,
+  readFieldValue,
+  readVariantsSummary,
+  renderIntoDom,
+} from "./components-harness.tsx";
+import { Badge, Button, Card, CardContent, Input, Textarea } from "../src/index.ts";
+import { driveDialogEscape, driveMultiSelectCase, driveSelectCase } from "./interactive-harness.tsx";
 import { expect, it } from "vitest";
-import type { JSX } from "react";
 import { act } from "react";
-import { createRoot } from "react-dom/client";
 
-const BUTTON_VARIANTS: readonly ButtonVariant[] = ["default", "secondary", "outline", "ghost", "destructive"];
-const BUTTON_SIZES: readonly ButtonSize[] = ["default", "sm", "icon"];
-const BADGE_VARIANTS: readonly BadgeVariant[] = [
-  "default",
-  "secondary",
-  "outline",
-  "destructive",
-  "success",
-  "warning",
-  "info",
-];
-const FIRST_INDEX = 0;
-const SECOND_INDEX = 1;
 const EXPECTED_CARD_COUNT = 2;
+const EXPECTED_CHIP_COUNT = 2;
 const EXPECTED_CLICK_COUNT = 1;
-
-function renderIntoDom(element: JSX.Element): {
-  readonly container: HTMLDivElement;
-  readonly unmount: () => void;
-} {
-  Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);
-  const container = document.createElement("div");
-  document.body.append(container);
-  const root = createRoot(container);
-  act(() => {
-    root.render(element);
-  });
-  return {
-    container,
-    unmount(): void {
-      act(() => {
-        root.unmount();
-      });
-      container.remove();
-    },
-  };
-}
-
-function queryRequiredElement(container: HTMLElement, selector: string): HTMLElement {
-  const element = container.querySelector(selector);
-  if (!(element instanceof HTMLElement)) {
-    throw new TypeError(`Expected element matching ${selector}`);
-  }
-  return element;
-}
-
-function datasetSizeAt(elements: NodeListOf<Element>, index: number): string {
-  const item = elements.item(index);
-  if (item instanceof HTMLElement) {
-    return item.dataset["size"] ?? "";
-  }
-  return "";
-}
-
-function buttonTypeAt(elements: NodeListOf<Element>, index: number): string {
-  const item = elements.item(index);
-  if (item instanceof HTMLButtonElement) {
-    return item.type;
-  }
-  return "";
-}
-
-function readInputValue(container: HTMLElement, selector: string): string {
-  const element = container.querySelector(selector);
-  if (element instanceof HTMLInputElement) {
-    return element.value;
-  }
-  return "";
-}
-
-function readTextareaValue(container: HTMLElement, selector: string): string {
-  const element = container.querySelector(selector);
-  if (element instanceof HTMLTextAreaElement) {
-    return element.value;
-  }
-  return "";
-}
-
-function VariantsShowcase(): JSX.Element {
-  return (
-    <div>
-      {BUTTON_VARIANTS.flatMap((variant) =>
-        BUTTON_SIZES.map((size) => (
-          <Button key={`${variant}-${size}`} size={size} variant={variant}>
-            {`${variant}-${size}`}
-          </Button>
-        )),
-      )}
-      {BADGE_VARIANTS.map((variant) => (
-        <Badge key={variant} variant={variant}>
-          {variant}
-        </Badge>
-      ))}
-      <Card size="default">
-        <CardHeader>
-          <CardTitle>Default Card</CardTitle>
-          <CardDescription>Default Description</CardDescription>
-        </CardHeader>
-        <CardContent>
-          <Input aria-label="Title" placeholder="Enter title" />
-          <Textarea aria-label="Notes" placeholder="Enter notes" />
-        </CardContent>
-        <CardFooter>Footer</CardFooter>
-      </Card>
-      <Card size="sm">
-        <CardHeader>
-          <CardTitle>Compact Card</CardTitle>
-        </CardHeader>
-      </Card>
-    </div>
-  );
-}
-
-function readVariantsSummary(container: HTMLElement): {
-  readonly badgeCount: number;
-  readonly buttonCount: number;
-  readonly cardCount: number;
-  readonly cardSizes: readonly [string, string];
-  readonly defaultButtonType: string;
-  readonly descriptionText: string;
-  readonly footerText: string;
-  readonly headerText: string;
-  readonly inputInContent: boolean;
-  readonly inputType: string;
-  readonly textareaTag: string;
-  readonly titleText: string;
-} {
-  const buttons = container.querySelectorAll('[data-slot="button"]');
-  const badges = container.querySelectorAll('[data-slot="badge"]');
-  const cards = container.querySelectorAll('[data-slot="card"]');
-  const input = queryRequiredElement(container, 'input[data-slot="input"]');
-  const textarea = queryRequiredElement(container, 'textarea[data-slot="textarea"]');
-  return {
-    badgeCount: badges.length,
-    buttonCount: buttons.length,
-    cardCount: cards.length,
-    cardSizes: [datasetSizeAt(cards, FIRST_INDEX), datasetSizeAt(cards, SECOND_INDEX)],
-    defaultButtonType: buttonTypeAt(buttons, FIRST_INDEX),
-    descriptionText: queryRequiredElement(container, '[data-slot="card-description"]').textContent,
-    footerText: queryRequiredElement(container, '[data-slot="card-footer"]').textContent,
-    headerText: queryRequiredElement(container, '[data-slot="card-header"]').textContent,
-    inputInContent: queryRequiredElement(container, '[data-slot="card-content"]').contains(input),
-    inputType: input.getAttribute("type") ?? "",
-    textareaTag: textarea.tagName,
-    titleText: queryRequiredElement(container, '[data-slot="card-title"]').textContent,
-  };
-}
-
-function hasOverridePair(element: HTMLElement, removedClasses: readonly string[]): boolean {
-  const tokens = new Set(element.classList);
-  const hasAdded = tokens.has("bg-red-600") && tokens.has("px-6");
-  const hasNoConflict = removedClasses.every((token) => !tokens.has(token));
-  return hasAdded && hasNoConflict;
-}
+const LAST_INDEX = -1;
 
 it("core primitives render variants and slots", { timeout: 10_000 }, () => {
   expect.hasAssertions();
@@ -252,10 +101,51 @@ it("forwards interactive handlers for Button, Input, and Textarea", { timeout: 1
     expect([
       clicks,
       button.getAttribute("type"),
-      readInputValue(rendered.container, 'input[data-slot="input"]'),
-      readTextareaValue(rendered.container, 'textarea[data-slot="textarea"]'),
+      readFieldValue(rendered.container, 'input[data-slot="input"]'),
+      readFieldValue(rendered.container, 'textarea[data-slot="textarea"]'),
     ]).toStrictEqual([EXPECTED_CLICK_COUNT, "submit", "hello", "world"]);
   } finally {
     rendered.unmount();
   }
+});
+
+it("select opens, selects via click and keyboard, and forwards aria-label", { timeout: 10_000 }, async () => {
+  expect.hasAssertions();
+
+  const { changes, result } = await driveSelectCase();
+
+  expect(result).toStrictEqual({ ariaLabel: "Fruit", overrideApplied: true });
+  expect(changes).toStrictEqual(["a", "b"]);
+});
+
+it("multiSelect selects two items, renders chips, and removes last chip to empty array", { timeout: 10_000 }, () => {
+  expect.hasAssertions();
+
+  const { changes, initial, remaining } = driveMultiSelectCase();
+
+  expect(initial).toStrictEqual({
+    emptyText: "Nothing matches",
+    inputLabel: "Tags",
+    overrideApplied: true,
+    selectedChipCount: EXPECTED_CHIP_COUNT,
+  });
+  expect(remaining).toBe(FIRST_INDEX);
+  expect(changes.at(LAST_INDEX)).toStrictEqual([]);
+});
+
+it("dialog opens, renders title/footer, and dismisses on Escape", { timeout: 10_000 }, () => {
+  expect.hasAssertions();
+
+  const outcome = driveDialogEscape();
+
+  expect(outcome.closedDialog).toBeNull();
+  expect(outcome.summary).toStrictEqual({
+    bodyPresent: true,
+    descriptionPresent: true,
+    footerPresent: true,
+    overrideApplied: true,
+    titlePresent: true,
+  });
+  expect(outcome.events).toStrictEqual([false]);
+  expect(outcome.afterEscape).toBeNull();
 });

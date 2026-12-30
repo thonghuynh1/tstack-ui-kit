@@ -6,6 +6,19 @@ import { removeTempDirSync } from "../scripts/temp-dir.ts";
 import { tmpdir } from "node:os";
 
 const JSON_INDENT = 2;
+const EXPECTED_PRIMITIVE_EXPORTS = [
+  "Badge",
+  "Button",
+  "Card",
+  "Dialog",
+  "Input",
+  "MultiSelect",
+  "Select",
+  "Textarea",
+  "ThemeProvider",
+  "ThemeToggle",
+] as const;
+
 const EXPECTED_SEMANTIC_UTILITIES = [
   "bg-background",
   "text-foreground",
@@ -83,28 +96,15 @@ function writeConsumerPackageJson(consumerDir: string, tarballPath: string): voi
   writeFileSync(path.join(consumerDir, "package.json"), JSON.stringify(manifest, null, JSON_INDENT));
 }
 
-function writeConsumerAppFiles(consumerDir: string): void {
-  mkdirSync(path.join(consumerDir, "src"), { recursive: true });
-  writeFileSync(
-    path.join(consumerDir, "vite.config.ts"),
-    [
-      'import { defineConfig } from "vite";',
-      'import react from "@vitejs/plugin-react";',
-      'import { tstackUi } from "tstack-ui-kit/vite";',
-      "export default defineConfig({ plugins: [react(), ...tstackUi()] });",
-    ].join("\n"),
-  );
-  writeFileSync(
-    path.join(consumerDir, "index.html"),
-    '<!doctype html><html><body><div id="root"></div><script type="module" src="/src/main.tsx"></script></body></html>',
-  );
+function writeConsumerMainFile(consumerDir: string): void {
   writeFileSync(
     path.join(consumerDir, "src", "main.tsx"),
     [
       'import "tstack-ui-kit/styles.css";',
       'import { createRoot } from "react-dom/client";',
-      'import { Badge, Button, Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle, Input, Textarea, ThemeProvider, ThemeToggle, applyStoredTheme, themes } from "tstack-ui-kit";',
+      'import { Badge, Button, Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle, Dialog, Input, MultiSelect, Select, Textarea, ThemeProvider, ThemeToggle, applyStoredTheme, themes, type SelectItemOption } from "tstack-ui-kit";',
       "applyStoredTheme();",
+      'const options: readonly SelectItemOption[] = [{ value: "a", label: "Alpha" }, { value: "b", label: "Beta" }];',
       "const rootEl = document.getElementById('root');",
       "if (rootEl) {",
       "  createRoot(rootEl).render(",
@@ -121,15 +121,38 @@ function writeConsumerAppFiles(consumerDir: string): void {
       "          <CardContent>",
       '            <Input aria-label="Name" placeholder="Name" />',
       '            <Textarea aria-label="Notes" placeholder="Notes" />',
+      '            <Select aria-label="Role" items={options} onValueChange={() => {}} value="a" />',
+      '            <MultiSelect aria-label="Tags" items={options} onValueChange={() => {}} value={["a"]} />',
       "          </CardContent>",
       "          <CardFooter>Done</CardFooter>",
       "        </Card>",
+      '        <Dialog onOpenChange={() => {}} open={false} title="Confirm">',
+      "          <p>Ready</p>",
+      "        </Dialog>",
       "      </main>",
       "    </ThemeProvider>,",
       "  );",
       "}",
     ].join("\n"),
   );
+}
+
+function writeConsumerAppFiles(consumerDir: string): void {
+  mkdirSync(path.join(consumerDir, "src"), { recursive: true });
+  writeFileSync(
+    path.join(consumerDir, "vite.config.ts"),
+    [
+      'import { defineConfig } from "vite";',
+      'import react from "@vitejs/plugin-react";',
+      'import { tstackUi } from "tstack-ui-kit/vite";',
+      "export default defineConfig({ plugins: [react(), ...tstackUi()] });",
+    ].join("\n"),
+  );
+  writeFileSync(
+    path.join(consumerDir, "index.html"),
+    '<!doctype html><html><body><div id="root"></div><script type="module" src="/src/main.tsx"></script></body></html>',
+  );
+  writeConsumerMainFile(consumerDir);
 }
 
 function packTarball(repoRoot: string, packDir: string): string {
@@ -168,6 +191,7 @@ function buildStrictConsumer(): {
   readonly css: string;
   readonly depKeys: readonly string[];
   readonly dts: string;
+  readonly js: string;
   readonly tarballExists: boolean;
 } {
   const repoRoot = path.resolve(import.meta.dirname, "..");
@@ -177,7 +201,8 @@ function buildStrictConsumer(): {
     const tarballPath = packTarball(repoRoot, packDir);
     const result = installAndBuildConsumer(consumerDir, tarballPath);
     const dts = readFileSync(path.join(repoRoot, "dist", "index.d.ts"), "utf8");
-    return { ...result, dts, tarballExists: existsSync(tarballPath) };
+    const js = readFileSync(path.join(repoRoot, "dist", "index.js"), "utf8");
+    return { ...result, dts, js, tarballExists: existsSync(tarballPath) };
   } finally {
     removeTempDirSync(scratchDir);
   }
@@ -187,6 +212,10 @@ function hasForbiddenDependency(depKeys: readonly string[]): boolean {
   return depKeys.some((key) => key.includes("tailwindcss") || key.startsWith("@ui-sdk"));
 }
 
+function findMissingExports(bundle: string): readonly string[] {
+  return EXPECTED_PRIMITIVE_EXPORTS.filter((name) => !bundle.includes(name));
+}
+
 function findMissingUtilities(css: string): readonly string[] {
   return EXPECTED_SEMANTIC_UTILITIES.filter((utility) => !css.includes(utility));
 }
@@ -194,13 +223,15 @@ function findMissingUtilities(css: string): readonly string[] {
 it("builds strict-pnpm Vite consumer from packed tstack-ui-kit tarball", { timeout: 120_000 }, () => {
   expect.hasAssertions();
 
-  const { css, depKeys, dts, tarballExists } = buildStrictConsumer();
+  const { css, depKeys, dts, js, tarballExists } = buildStrictConsumer();
 
-  expect([tarballExists, hasForbiddenDependency(depKeys), dts.includes("@ui-sdk/")]).toStrictEqual([
-    true,
-    false,
-    false,
-  ]);
+  expect([
+    tarballExists,
+    hasForbiddenDependency(depKeys),
+    dts.includes("@ui-sdk/"),
+    findMissingExports(dts),
+    findMissingExports(js),
+  ]).toStrictEqual([true, false, false, [], []]);
   expect(css).toContain("#efeee9");
   expect([css.includes("#181816"), css.includes(".dark"), css.includes("ui-sdk")]).toStrictEqual([true, true, true]);
   expect([/\[data-theme=["']?dark["']?\]/u.test(css), findMissingUtilities(css)]).toStrictEqual([true, []]);
