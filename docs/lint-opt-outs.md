@@ -1,0 +1,42 @@
+# Lint opt-outs
+
+Every Oxlint category is `"error"` in `.oxlintrc.json` ([ADR 0002](adr/0002-every-lint-category-is-an-error.md)). A rule is off or loosened only for a contradiction (two rules that can't both pass), a rule that fights the module layout, or a false positive on a tool's documented API. A rule that is only harsh stays on. This file lists every opt-out with its reason. A commit that turns a rule off or loosens it adds its entry here, in the same commit.
+
+## Off everywhere
+
+- `import/no-named-export`, `import/prefer-default-export`: contradict `import/no-default-export`. Entry points use named exports.
+- `import/group-exports`: one export statement per file leaves no place for a JSDoc block on each exported function.
+- `import/no-relative-parent-imports`: `tests/` and `lib/` reach their module's entry point through `../`. dependency-cruiser owns import shape.
+- `sort-imports`: `local/sort-imports` checks the same order and also fixes it, which the native rule can't. Oxfmt's `sortImports` stays off too, since the two would undo each other.
+- `vitest/no-importing-vitest-globals`: contradicts `vitest/prefer-importing-vitest-globals`.
+- `vitest/require-top-level-describe`: contradicts the `describe` ban (`vitest/max-nested-describe` at `max: 0`).
+- `vitest/prefer-to-be-truthy`, `vitest/prefer-to-be-falsy`: contradict `vitest/prefer-strict-boolean-matchers`, which stays because it fails on a value that is only truthy.
+- `jsdoc/require-param-type`, `jsdoc/require-property-type`, `jsdoc/require-returns-type`: types live in TypeScript.
+- `no-undef`, `no-redeclare`: `tsc` checks both, and `no-redeclare` fires on a value and a type sharing a name.
+- `oxc/no-async-await`: a function returning a Promise fails `typescript/promise-function-async` unless it is `async`, and a `.then` chain fails `promise/prefer-await-to-then`.
+- `oxc/no-rest-spread-properties`: copying an object with one field changed is either `{ ...object, field }`, which it bans, or `Object.assign({}, object, { field })`, which `prefer-object-spread` bans.
+- `unicorn/no-null`: platform APIs return `null` (`RegExp.prototype.exec`, `JSON.parse`, ESTree's absent nodes), and checking for it needs the literal. Code that means "nothing here" still uses `undefined`.
+
+## Loosened everywhere
+
+- `require-await` and `typescript/require-await`: they contradict `typescript/promise-function-async`. A synchronous implementation of an async interface (`createMemoryTaskStore`) must be `async` by one and must contain an `await` by the other; the third way, `return Promise.resolve(value)`, is refused by `unicorn/no-useless-promise-resolve-reject`.
+
+- `typescript/prefer-readonly-parameter-types`, with `treatMethodsAsReadonly: true`: without it a branded primitive (`number & { readonly [brand]: "TaskId" }`) counts as mutable because `number` has methods, so no function could take a branded ID. Data fields must still be `readonly`.
+
+## Off in some files
+
+- `app/server.ts`, the platform edge ([ADR 0005](adr/0005-the-http-api-speaks-plain-objects.md)):
+  - `import/no-nodejs-modules`: the server is the one file whose job is `node:http`.
+  - `typescript/prefer-readonly-parameter-types`: `IncomingMessage` and `ServerResponse` are mutable by design and the handler can't change that.
+  - `promise/prefer-await-to-then`: Node's request callback must return nothing, and `no-void`, `no-floating-promises`, `no-misused-promises` and `strict-void-return` refuse every other way to start async work from it. `.catch` is the one left.
+
+- `typescript/prefer-readonly-parameter-types`, in `src/**` ([ADR 0006](adr/0006-browser-code-lives-in-src.md)): React's DOM props (`ComponentProps<"div">`), its events and clsx's `ClassValue` are mutable types the code can't change, so every component and `cn` would fail. Our own props types still declare `readonly` fields.
+
+- `typescript/no-unsafe-*` and `typescript/strict-boolean-expressions`, in `lint/**/*.js` and `*.mjs`: they are untyped JavaScript (Oxlint's JS plugin API, dependency-cruiser's config), so every value is `any` and these rules flag every line.
+- `import/no-nodejs-modules`, `no-console`, `node/no-sync`, `node/no-top-level-await`, in `scripts/`, `lint/`, `*.mjs`, `vitest.config.ts` and `vite.config.ts`: they are Node tooling run from the hook and CI. A script prints a report, spawns tools and reads files synchronously at the top level, and Oxlint calls a JS plugin's visitors synchronously.
+- `import/no-default-export`, in `vitest.config.ts`, `vite.config.ts`, `tsdown.config.ts`, `.dependency-cruiser.mjs`, `.dependency-cruiser.aliases.mjs` and `lint/**/*.js`: Vitest, Vite, tsdown, dependency-cruiser and Oxlint read their config or plugin from the default export.
+- `vitest/require-hook`, outside `*.test.*` files: it flags every top-level statement, which is a false positive in a program entry (`src/main.tsx` included), a script or a lint rule. In tests it stays on, allowing only `ruleTester.run`.
+
+## On in some files
+
+- `local/no-pass-through`, in `app/modules/*/index.ts`: an entry point that only forwards another module is an extra hop with no behaviour. Elsewhere a file of re-exports is not an entry point.

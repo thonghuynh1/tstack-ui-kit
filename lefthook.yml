@@ -1,0 +1,69 @@
+# A blocked commit prints only what is left to fix by hand: each job's output, and only when it fails.
+output:
+  - execution_out
+pre-commit:
+  jobs:
+    - name: refuse partially staged files
+      run: scripts/refuse-partially-staged.sh
+    - name: lint
+      glob: "*.{js,ts,tsx,cjs,mjs}"
+      exclude:
+        - ".scratch/**"
+        - ".verification-evidence/**"
+      run: scripts/quiet.sh node_modules/.bin/oxlint --disable-nested-config --fix {staged_files}
+      stage_fixed: true
+    - name: format
+      glob: "*.{js,ts,tsx,cjs,mjs,json,jsonc,md,yml,yaml,css,html}"
+      exclude:
+        - ".scratch/**"
+        - ".verification-evidence/**"
+      run: scripts/quiet.sh node_modules/.bin/oxfmt --write --no-error-on-unmatched-pattern {staged_files}
+      stage_fixed: true
+    - group:
+        parallel: true
+        jobs:
+          - name: types-app
+            glob:
+              - "*.{js,ts,tsx,cjs,mjs}"
+              - "tsconfig.json"
+              - "package.json"
+              - "pnpm-lock.yaml"
+            exclude:
+              - ".scratch/**"
+              - ".verification-evidence/**"
+              - "docs/**"
+              - "src/**"
+            run: scripts/quiet.sh node_modules/.bin/tsc --noEmit --incremental
+          - name: types-web
+            glob:
+              - "*.{js,ts,tsx,cjs,mjs}"
+              - "tsconfig.json"
+              - "src/tsconfig.json"
+              - "vite.config.ts"
+              - "package.json"
+              - "pnpm-lock.yaml"
+            exclude:
+              - ".scratch/**"
+              - ".verification-evidence/**"
+              - "docs/**"
+              - "scripts/**"
+              - "lint/**"
+            run: scripts/quiet.sh node_modules/.bin/tsc -p src/tsconfig.json --noEmit --incremental
+          - name: seams
+            glob:
+              - "*.{js,ts,tsx,cjs,mjs}"
+              - "package.json"
+              - "pnpm-lock.yaml"
+              - "tsconfig*.json"
+              - ".dependency-cruiser*"
+            exclude:
+              - ".scratch/**"
+              - ".verification-evidence/**"
+              - "docs/**"
+            run: scripts/quiet.sh scripts/seams-staged.sh
+pre-push:
+  jobs:
+    - name: merge-check
+      only:
+        - ref: main
+      run: node scripts/check.ts --merge

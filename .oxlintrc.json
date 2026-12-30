@@ -1,0 +1,219 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "plugins": ["eslint", "typescript", "unicorn", "oxc", "import", "jsdoc", "promise", "node", "vitest"],
+  "jsPlugins": ["./lint/local.js"],
+  "categories": {
+    "correctness": "error",
+    "suspicious": "error",
+    "pedantic": "error",
+    "perf": "error",
+    "style": "error",
+    "restriction": "error",
+    "nursery": "error"
+  },
+  "options": {
+    "reportUnusedDisableDirectives": "error",
+    "typeAware": true
+  },
+  "ignorePatterns": ["**/.*/**", "lint/canary/**", "coverage/**"],
+  "rules": {
+    "sort-imports": "off",
+    "import/no-named-export": "off",
+    "import/prefer-default-export": "off",
+    "import/group-exports": "off",
+    "import/no-relative-parent-imports": "off",
+    "vitest/no-importing-vitest-globals": "off",
+    "jsdoc/require-param-type": "off",
+    "jsdoc/require-property-type": "off",
+    "jsdoc/require-returns-type": "off",
+    "no-undef": "off",
+    "no-redeclare": "off",
+    "oxc/no-async-await": "off",
+    "oxc/no-rest-spread-properties": "off",
+    "vitest/prefer-to-be-falsy": "off",
+    "vitest/prefer-to-be-truthy": "off",
+    "unicorn/no-null": "off",
+    "vitest/require-top-level-describe": "off",
+    "local/no-boolean-flags": "error",
+    "local/no-comments": "error",
+    "local/allowed-directives": [
+      "error",
+      {
+        "allowlist": "lint/allowed-directives.json"
+      }
+    ],
+    "local/branded-ids": "error",
+    "local/max-file-tokens": [
+      "error",
+      {
+        "max": 5000
+      }
+    ],
+    "local/no-unbounded-for": "error",
+    "local/no-raw-rm-sync": "error",
+    "local/no-unsafe-as": "error",
+    "local/no-overloads": "error",
+    "local/no-pick-intersections": "error",
+    "local/sort-imports": "error",
+    "complexity": [
+      "error",
+      {
+        "max": 5
+      }
+    ],
+    "func-style": ["error", "declaration"],
+    "one-var": ["error", "never"],
+    "no-duplicate-imports": [
+      "error",
+      {
+        "allowSeparateTypeImports": true
+      }
+    ],
+    "new-cap": [
+      "error",
+      {
+        "properties": false
+      }
+    ],
+    "vitest/require-hook": [
+      "error",
+      {
+        "allowedFunctionCalls": ["ruleTester.run"]
+      }
+    ],
+    "vitest/no-hooks": [
+      "error",
+      {
+        "allow": []
+      }
+    ],
+    "vitest/max-nested-describe": [
+      "error",
+      {
+        "max": 0
+      }
+    ],
+    "vitest/consistent-test-it": [
+      "error",
+      {
+        "fn": "it",
+        "withinDescribe": "it"
+      }
+    ],
+    "typescript/ban-ts-comment": "error",
+    "typescript/no-explicit-any": "error",
+    "typescript/no-non-null-assertion": "error",
+    "typescript/no-unsafe-argument": "error",
+    "typescript/no-unsafe-assignment": "error",
+    "typescript/no-unsafe-call": "error",
+    "typescript/no-unsafe-member-access": "error",
+    "typescript/no-unsafe-return": "error",
+    "typescript/switch-exhaustiveness-check": "error",
+    "typescript/prefer-readonly-parameter-types": [
+      "error",
+      {
+        "treatMethodsAsReadonly": true
+      }
+    ],
+    "require-await": "off",
+    "typescript/require-await": "off"
+  },
+  "overrides": [
+    {
+      "files": ["lint/**/*.js", "*.mjs"],
+      "rules": {
+        "typescript/no-unsafe-argument": "off",
+        "typescript/no-unsafe-assignment": "off",
+        "typescript/no-unsafe-call": "off",
+        "typescript/no-unsafe-member-access": "off",
+        "typescript/no-unsafe-return": "off",
+        "typescript/strict-boolean-expressions": "off"
+      }
+    },
+    {
+      "files": ["scripts/**", "lint/**", "*.mjs", "vitest.config.ts", "vite.config.ts"],
+      "rules": {
+        "import/no-nodejs-modules": "off",
+        "no-console": "off",
+        "node/no-sync": "off",
+        "node/no-top-level-await": "off"
+      }
+    },
+    {
+      "files": [
+        "vitest.config.ts",
+        "vite.config.ts",
+        "lint/**/*.js",
+        ".dependency-cruiser.mjs",
+        ".dependency-cruiser.aliases.mjs",
+        "tsdown.config.ts"
+      ],
+      "rules": {
+        "import/no-default-export": "off"
+      }
+    },
+    {
+      "files": ["**/*.ts", "**/*.tsx", "**/*.js", "*.mjs"],
+      "rules": {
+        "vitest/require-hook": "off"
+      }
+    },
+    {
+      "files": ["**/*.test.ts", "**/*.test.js"],
+      "rules": {
+        "vitest/require-hook": [
+          "error",
+          {
+            "allowedFunctionCalls": ["ruleTester.run"]
+          }
+        ]
+      }
+    },
+    {
+      "files": ["**/app/modules/*/index.ts"],
+      "rules": {
+        "local/no-pass-through": "error"
+      }
+    },
+    {
+      "files": ["src/**", "test/**"],
+      "rules": {
+        "typescript/prefer-readonly-parameter-types": "off"
+      }
+    },
+    {
+      "files": ["test/pack-smoke.test.ts"],
+      "rules": {
+        "import/no-nodejs-modules": "off",
+        "node/no-sync": "off"
+      }
+    },
+    {
+      "files": ["**/app/modules/**"],
+      "excludeFiles": ["**/app/modules/*/tests/**", "**/app/modules/testing/**"],
+      "rules": {
+        "no-restricted-globals": [
+          "error",
+          {
+            "checkGlobalObject": true,
+            "globalObjects": ["global"],
+            "globals": [
+              {
+                "name": "fetch",
+                "message": "Modules don't do I/O. Take a function parameter and let app/server.ts or app/main.ts pass the real fetch."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": ["app/server.ts"],
+      "rules": {
+        "import/no-nodejs-modules": "off",
+        "typescript/prefer-readonly-parameter-types": "off",
+        "promise/prefer-await-to-then": "off"
+      }
+    }
+  ]
+}
