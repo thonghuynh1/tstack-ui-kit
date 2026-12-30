@@ -5,6 +5,31 @@ The public surface of `src/index.ts`, bundled into one declaration file: every t
 ```ts
 import { ComponentProps, JSX, ReactNode } from "react";
 import { ClassValue } from "clsx";
+type BadgeVariant = "default" | "secondary" | "outline" | "destructive" | "success" | "warning" | "info";
+interface BadgeProps extends ComponentProps<"span"> {
+  readonly variant?: BadgeVariant;
+}
+declare function Badge({ className, variant, ...props }: BadgeProps): JSX.Element;
+type ButtonVariant = "default" | "secondary" | "outline" | "ghost" | "destructive";
+type ButtonSize = "default" | "sm" | "icon";
+interface ButtonProps extends ComponentProps<"button"> {
+  readonly variant?: ButtonVariant;
+  readonly size?: ButtonSize;
+}
+declare function Button({ className, onClick, size, type, variant, ...props }: ButtonProps): JSX.Element;
+interface CardProps extends ComponentProps<"div"> {
+  readonly size?: "default" | "sm";
+}
+declare function Card({ className, size, ...props }: CardProps): JSX.Element;
+declare function CardHeader({ className, ...props }: ComponentProps<"div">): JSX.Element;
+declare function CardTitle({ className, ...props }: ComponentProps<"div">): JSX.Element;
+declare function CardDescription({ className, ...props }: ComponentProps<"div">): JSX.Element;
+declare function CardContent({ className, ...props }: ComponentProps<"div">): JSX.Element;
+declare function CardFooter({ className, ...props }: ComponentProps<"div">): JSX.Element;
+type InputProps = ComponentProps<"input">;
+declare function Input({ className, defaultValue, type, value, ...props }: InputProps): JSX.Element;
+type TextareaProps = ComponentProps<"textarea">;
+declare function Textarea({ className, defaultValue, onSubmit, value, ...props }: TextareaProps): JSX.Element;
 declare const TSTACK_THEME_STORAGE_KEY = "tstack-ui:theme";
 declare const themes: readonly [{
   readonly id: "projections";
@@ -40,5 +65,5 @@ interface ThemeToggleProps extends Omit<ComponentProps<"button">, "children"> {
 }
 declare function ThemeToggle({ "aria-label": ariaLabel, className, label, onClick, type, ...props }: ThemeToggleProps): JSX.Element;
 declare function cn(...inputs: ClassValue[]): string;
-export { type ResolvedThemeMode, type StoredThemeState, TSTACK_THEME_STORAGE_KEY, type ThemeContextValue, type ThemeId, type ThemeMode, ThemeProvider, type ThemeProviderProps, ThemeToggle, type ThemeToggleProps, applyStoredTheme, cn, parseStoredTheme, resolveDarkMode, themes, useTheme };
+export { Badge, type BadgeProps, type BadgeVariant, Button, type ButtonProps, type ButtonSize, type ButtonVariant, Card, CardContent, CardDescription, CardFooter, CardHeader, type CardProps, CardTitle, Input, type InputProps, type ResolvedThemeMode, type StoredThemeState, TSTACK_THEME_STORAGE_KEY, Textarea, type TextareaProps, type ThemeContextValue, type ThemeId, type ThemeMode, ThemeProvider, type ThemeProviderProps, ThemeToggle, type ThemeToggleProps, applyStoredTheme, cn, parseStoredTheme, resolveDarkMode, themes, useTheme };
 ```

@@ -13,6 +13,10 @@ const EXPECTED_SEMANTIC_UTILITIES = [
   "text-muted-foreground",
   "border-border",
   "text-destructive",
+  "bg-red-600",
+  "px-6",
+  "rounded-xl",
+  "rounded-full",
 ] as const;
 
 function pnpmCommand(): { readonly command: string; readonly shell: boolean } {
@@ -99,7 +103,7 @@ function writeConsumerAppFiles(consumerDir: string): void {
     [
       'import "tstack-ui-kit/styles.css";',
       'import { createRoot } from "react-dom/client";',
-      'import { ThemeProvider, ThemeToggle, applyStoredTheme, themes } from "tstack-ui-kit";',
+      'import { Badge, Button, Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle, Input, Textarea, ThemeProvider, ThemeToggle, applyStoredTheme, themes } from "tstack-ui-kit";',
       "applyStoredTheme();",
       "const rootEl = document.getElementById('root');",
       "if (rootEl) {",
@@ -107,6 +111,19 @@ function writeConsumerAppFiles(consumerDir: string): void {
       "    <ThemeProvider>",
       '      <main className="bg-background text-foreground bg-card text-muted-foreground border-border text-destructive dark:bg-card" data-theme-count={themes.length}>',
       "        <ThemeToggle />",
+      '        <Button className="bg-red-600 px-6">Save</Button>',
+      '        <Badge variant="success">Ready</Badge>',
+      "        <Card>",
+      "          <CardHeader>",
+      "            <CardTitle>Order</CardTitle>",
+      "            <CardDescription>Details</CardDescription>",
+      "          </CardHeader>",
+      "          <CardContent>",
+      '            <Input aria-label="Name" placeholder="Name" />',
+      '            <Textarea aria-label="Notes" placeholder="Notes" />',
+      "          </CardContent>",
+      "          <CardFooter>Done</CardFooter>",
+      "        </Card>",
       "      </main>",
       "    </ThemeProvider>,",
       "  );",
@@ -150,6 +167,7 @@ function installAndBuildConsumer(
 function buildStrictConsumer(): {
   readonly css: string;
   readonly depKeys: readonly string[];
+  readonly dts: string;
   readonly tarballExists: boolean;
 } {
   const repoRoot = path.resolve(import.meta.dirname, "..");
@@ -158,7 +176,8 @@ function buildStrictConsumer(): {
     const { consumerDir, packDir } = prepareConsumerDirs(scratchDir);
     const tarballPath = packTarball(repoRoot, packDir);
     const result = installAndBuildConsumer(consumerDir, tarballPath);
-    return { ...result, tarballExists: existsSync(tarballPath) };
+    const dts = readFileSync(path.join(repoRoot, "dist", "index.d.ts"), "utf8");
+    return { ...result, dts, tarballExists: existsSync(tarballPath) };
   } finally {
     removeTempDirSync(scratchDir);
   }
@@ -175,10 +194,13 @@ function findMissingUtilities(css: string): readonly string[] {
 it("builds strict-pnpm Vite consumer from packed tstack-ui-kit tarball", { timeout: 120_000 }, () => {
   expect.hasAssertions();
 
-  const { css, depKeys, tarballExists } = buildStrictConsumer();
+  const { css, depKeys, dts, tarballExists } = buildStrictConsumer();
 
-  expect(tarballExists).toBe(true);
-  expect(hasForbiddenDependency(depKeys)).toBe(false);
+  expect([tarballExists, hasForbiddenDependency(depKeys), dts.includes("@ui-sdk/")]).toStrictEqual([
+    true,
+    false,
+    false,
+  ]);
   expect(css).toContain("#efeee9");
   expect([css.includes("#181816"), css.includes(".dark"), css.includes("ui-sdk")]).toStrictEqual([true, true, true]);
   expect([/\[data-theme=["']?dark["']?\]/u.test(css), findMissingUtilities(css)]).toStrictEqual([true, []]);
