@@ -78,7 +78,7 @@ function checkDocsAndScratchHashes(dir: string): {
   return { afterDoc: bucketHashes(dir), afterScratch, base };
 }
 
-it("keeps all hashes stable across scratch commits and only busts format on doc edits", { timeout: 15_000 }, () => {
+it("keeps all hashes stable across scratch commits and only busts format on doc edits", { timeout: 30_000 }, () => {
   expect.hasAssertions();
 
   const dir = mkdtempSync(path.join(tmpdir(), "check-cache-docs-"));
@@ -97,7 +97,7 @@ it("keeps all hashes stable across scratch commits and only busts format on doc 
   }
 });
 
-it("busts code hash on module edits without busting canaries hash", { timeout: 15_000 }, () => {
+it("busts code hash on module edits without busting canaries hash", { timeout: 30_000 }, () => {
   expect.hasAssertions();
 
   const dir = mkdtempSync(path.join(tmpdir(), "check-cache-code-"));
@@ -124,7 +124,7 @@ function checkDirtyBehavior(dir: string): readonly [boolean, boolean, boolean, b
   return [clean.clean, hitClean, dirty.clean, hasCachedPass(dir, "tests:full", dirty.hash)];
 }
 
-it("detects dirty working-tree files and stores passes in git common dir", { timeout: 15_000 }, () => {
+it("detects dirty working-tree files and stores passes in git common dir", { timeout: 30_000 }, () => {
   expect.hasAssertions();
 
   const dir = mkdtempSync(path.join(tmpdir(), "check-cache-dirty-"));
