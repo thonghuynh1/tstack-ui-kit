@@ -187,6 +187,14 @@ function installAndBuildConsumer(
   };
 }
 
+function readInstalledDist(consumerDir: string): { readonly dts: string; readonly js: string } {
+  const installedDistDir = path.join(consumerDir, "node_modules", "tstack-ui-kit", "dist");
+  return {
+    dts: readFileSync(path.join(installedDistDir, "index.d.ts"), "utf8"),
+    js: readFileSync(path.join(installedDistDir, "index.js"), "utf8"),
+  };
+}
+
 function buildStrictConsumer(): {
   readonly css: string;
   readonly depKeys: readonly string[];
@@ -200,9 +208,7 @@ function buildStrictConsumer(): {
     const { consumerDir, packDir } = prepareConsumerDirs(scratchDir);
     const tarballPath = packTarball(repoRoot, packDir);
     const result = installAndBuildConsumer(consumerDir, tarballPath);
-    const dts = readFileSync(path.join(repoRoot, "dist", "index.d.ts"), "utf8");
-    const js = readFileSync(path.join(repoRoot, "dist", "index.js"), "utf8");
-    return { ...result, dts, js, tarballExists: existsSync(tarballPath) };
+    return { ...result, ...readInstalledDist(consumerDir), tarballExists: existsSync(tarballPath) };
   } finally {
     removeTempDirSync(scratchDir);
   }

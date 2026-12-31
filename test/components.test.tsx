@@ -18,7 +18,6 @@ import { act } from "react";
 const EXPECTED_CARD_COUNT = 2;
 const EXPECTED_CHIP_COUNT = 2;
 const EXPECTED_CLICK_COUNT = 1;
-const LAST_INDEX = -1;
 
 it("core primitives render variants and slots", { timeout: 10_000 }, () => {
   expect.hasAssertions();
@@ -130,7 +129,7 @@ it("multiSelect selects two items, renders chips, and removes last chip to empty
     selectedChipCount: EXPECTED_CHIP_COUNT,
   });
   expect(remaining).toBe(FIRST_INDEX);
-  expect(changes.at(LAST_INDEX)).toStrictEqual([]);
+  expect(changes).toStrictEqual([["a"], ["a", "b"], ["b"], []]);
 });
 
 it("dialog opens, renders title/footer, and dismisses on Escape", { timeout: 10_000 }, () => {

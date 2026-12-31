@@ -1,7 +1,8 @@
 import type { ComponentProps, JSX } from "react";
-import { definedProps, textValueOptions } from "../lib/text-control.ts";
 import { Textarea as UiSdkTextarea } from "@ui-sdk/react/textarea";
 import { cn } from "../lib/cn.ts";
+import { definedProps } from "../lib/props.ts";
+import { textValueOptions } from "../lib/text-control.ts";
 
 type TextareaProps = ComponentProps<"textarea">;
 

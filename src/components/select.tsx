@@ -1,4 +1,5 @@
 import { Check, ChevronDown } from "lucide-react";
+import { SELECT_CONTENT_BASE, SELECT_ITEM_BASE } from "./select-styles.ts";
 import {
   SelectContent,
   SelectItem,
@@ -9,7 +10,7 @@ import {
 } from "@ui-sdk/react/select";
 import type { JSX } from "react";
 import { cn } from "../lib/cn.ts";
-import { definedProps } from "../lib/text-control.ts";
+import { definedProps } from "../lib/props.ts";
 
 interface SelectItemOption {
   readonly value: string;
@@ -29,12 +30,6 @@ interface SelectProps {
 
 const SELECT_TRIGGER_BASE =
   "inline-flex h-9 w-full cursor-pointer items-center justify-between gap-2 rounded-md border border-input bg-background px-3 py-1 text-sm text-foreground shadow-xs transition-colors outline-none hover:bg-accent/50 focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50 data-placeholder:text-muted-foreground";
-
-const SELECT_CONTENT_BASE =
-  "z-50 max-h-(--available-height) min-w-(--anchor-width) overflow-y-auto rounded-lg border border-border bg-popover p-1 text-sm text-popover-foreground shadow-[var(--shadow-float)] outline-none transition-[opacity,scale] duration-150 data-starting-style:scale-96 data-starting-style:opacity-0 data-ending-style:scale-96 data-ending-style:opacity-0";
-
-const SELECT_ITEM_BASE =
-  "relative flex min-h-8 cursor-pointer items-center justify-between gap-2 rounded-md px-2.5 py-1.5 text-sm text-foreground outline-none select-none data-highlighted:bg-accent data-highlighted:text-accent-foreground data-selected:font-medium data-disabled:pointer-events-none data-disabled:opacity-50";
 
 function toUiSdkSelectItem(item: SelectItemOption): {
   readonly disabled?: boolean;

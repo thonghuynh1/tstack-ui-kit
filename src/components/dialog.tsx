@@ -9,7 +9,7 @@ import {
 import type { JSX, ReactNode } from "react";
 import { X } from "lucide-react";
 import { cn } from "../lib/cn.ts";
-import { definedProps } from "../lib/text-control.ts";
+import { definedProps } from "../lib/props.ts";
 
 interface DialogProps {
   readonly open: boolean;

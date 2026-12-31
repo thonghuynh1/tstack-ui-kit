@@ -1,7 +1,8 @@
 import type { ComponentProps, JSX } from "react";
-import { definedProps, textValueOptions } from "../lib/text-control.ts";
 import { Input as UiSdkInput } from "@ui-sdk/react/input";
 import { cn } from "../lib/cn.ts";
+import { definedProps } from "../lib/props.ts";
+import { textValueOptions } from "../lib/text-control.ts";
 
 type InputProps = ComponentProps<"input">;
 

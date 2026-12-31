@@ -61,41 +61,59 @@ function assertCleanMain(): void {
   }
 }
 
-function deleteRemoteTagIfForced(tag: string, forceTag: boolean): void {
-  if (!forceTag) {
-    return;
+function toError(value: unknown): Error {
+  if (value instanceof Error) {
+    return value;
   }
+  return new Error(String(value));
+}
+
+function restoreMainSafely(hasPrimaryError: boolean): void {
   try {
-    runCmd(GIT_BIN, ["push", "--no-verify", "origin", `:refs/tags/${tag}`]);
-  } catch {
-    console.log(`Remote tag ${tag} did not exist yet; continuing.`);
+    runCmd(GIT_BIN, ["reset", "--mixed"]);
+    runCmd(GIT_BIN, ["checkout", "main"]);
+  } catch (cleanupError: unknown) {
+    if (!hasPrimaryError) {
+      throw toError(cleanupError);
+    }
+    console.error("Failed to restore main after tagging error:", cleanupError);
   }
 }
 
-function tagDetachedDist(mainSha: string, tag: string, forceTag: boolean): void {
+function commitAndTagDist(tag: string, forceTag: boolean): void {
   let tagFlag = "-a";
   if (forceTag) {
     tagFlag = "-fa";
   }
+  runCmd(GIT_BIN, ["add", "-f", "dist"]);
+  runCmd(GIT_BIN, ["commit", "--no-verify", "-m", `release: ${tag}`]);
+  runCmd(GIT_BIN, ["tag", tagFlag, tag, "-m", tag]);
+}
+
+function tagDetachedDist(mainSha: string, tag: string, forceTag: boolean): void {
   runCmd(GIT_BIN, ["checkout", "--detach", mainSha]);
+  let hasPrimaryError = true;
   try {
-    runCmd(GIT_BIN, ["add", "-f", "dist"]);
-    runCmd(GIT_BIN, ["commit", "--no-verify", "-m", `release: ${tag}`]);
-    runCmd(GIT_BIN, ["tag", tagFlag, tag, "-m", tag]);
+    commitAndTagDist(tag, forceTag);
+    hasPrimaryError = false;
   } finally {
-    runCmd(GIT_BIN, ["checkout", "main"]);
+    restoreMainSafely(hasPrimaryError);
   }
 }
 
-function pushMainAndTag(tag: string, forceTag: boolean): void {
-  runCmd(GIT_BIN, ["push", "--no-verify", "origin", "main"]);
-  deleteRemoteTagIfForced(tag, forceTag);
-  runCmd(GIT_BIN, ["push", "--no-verify", "origin", tag]);
+function pushTag(tag: string, forceTag: boolean): void {
+  const args = ["push", "--no-verify"];
+  if (forceTag) {
+    args.push("--force");
+  }
+  args.push("origin", `refs/tags/${tag}`);
+  runCmd(GIT_BIN, args);
 }
 
 function publishRelease(mainSha: string, tag: string, forceTag: boolean): void {
+  runCmd(GIT_BIN, ["push", "--no-verify", "origin", "main"]);
   tagDetachedDist(mainSha, tag, forceTag);
-  pushMainAndTag(tag, forceTag);
+  pushTag(tag, forceTag);
   console.log(`RELEASED ${tag} -> github:thonghuynh1/tstack-ui-kit#${tag}`);
 }
 

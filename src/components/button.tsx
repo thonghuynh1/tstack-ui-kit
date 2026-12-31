@@ -1,7 +1,7 @@
 import type { ComponentProps, JSX, MouseEvent, MouseEventHandler } from "react";
 import { Button as UiSdkButton } from "@ui-sdk/react/button";
 import { cn } from "../lib/cn.ts";
-import { definedProps } from "../lib/text-control.ts";
+import { definedProps } from "../lib/props.ts";
 
 type ButtonVariant = "default" | "secondary" | "outline" | "ghost" | "destructive";
 type ButtonSize = "default" | "sm" | "icon";

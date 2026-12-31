@@ -1,18 +1,4 @@
-type DefinedProps<TObject extends object> = {
-  [TKey in keyof TObject]?: Exclude<TObject[TKey], undefined>;
-};
-
 type NativeTextValue = string | number | readonly string[] | undefined;
-
-function definedProps<TObject extends object>(props: TObject, absent?: never): DefinedProps<TObject> {
-  const result: DefinedProps<TObject> = {};
-  for (const [key, value] of Object.entries(props)) {
-    if (value !== absent) {
-      Reflect.set(result, key, value);
-    }
-  }
-  return result;
-}
 
 function toTextValue(raw: NativeTextValue): string | null {
   if (typeof raw === "string") {
@@ -43,4 +29,4 @@ function textValueOptions(
   return options;
 }
 
-export { definedProps, textValueOptions };
+export { textValueOptions };
