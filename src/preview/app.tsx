@@ -1,78 +1,70 @@
+import { Badge, ThemeToggle, cn, useTheme } from "../index.ts";
 import {
-  Badge,
-  Button,
-  Card,
-  CardContent,
-  CardDescription,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-  Dialog,
-  Input,
-  MultiSelect,
-  Select,
-  Textarea,
-  ThemeToggle,
-  useTheme,
-} from "../index.ts";
-import type { BadgeVariant, ButtonSize, ButtonVariant, SelectItemOption } from "../index.ts";
+  BadgesSection,
+  ButtonsSection,
+  CardsSection,
+  DialogSection,
+  InputsSection,
+  SelectionSection,
+} from "./stories.tsx";
+import { ThemeSection, TokensStory } from "./tokens-story.tsx";
 import type { JSX } from "react";
-import { Plus } from "../components/icons.tsx";
+import { PlaygroundStory } from "./playground-story.tsx";
 import { useState } from "react";
 
-const BUTTON_VARIANTS: readonly ButtonVariant[] = ["default", "secondary", "outline", "ghost", "destructive"];
-const BUTTON_SIZES: readonly ButtonSize[] = ["default", "sm", "icon"];
-const BADGE_VARIANTS: readonly BadgeVariant[] = [
-  "default",
-  "secondary",
-  "outline",
-  "destructive",
-  "success",
-  "warning",
-  "info",
-];
+type StoryId =
+  | "overview"
+  | "tokens"
+  | "playground"
+  | "button"
+  | "badge"
+  | "card"
+  | "inputs"
+  | "selection"
+  | "dialog"
+  | "theme";
 
-const TARGET_OPTIONS: readonly SelectItemOption[] = [
-  { label: "Waiter Board", value: "tkitchen" },
-  { label: "Projections", value: "projections" },
-  { label: "aiNho Web", value: "ainho" },
-  { disabled: true, label: "Archived Surface", value: "archived" },
-];
-
-const TAG_OPTIONS: readonly SelectItemOption[] = [
-  { label: "Tailwind v4", value: "tailwind" },
-  { label: "Projections Tokens", value: "tokens" },
-  { label: "Dark Mode", value: "dark-mode" },
-  { label: "Accessible", value: "a11y" },
-];
-
-function buttonContent(variant: ButtonVariant, size: ButtonSize): JSX.Element | string {
-  if (size === "icon") {
-    return <Plus aria-hidden="true" className="size-4" />;
-  }
-  return `${variant} (${size})`;
+interface StoryEntry {
+  readonly group: "Foundation" | "Primitives";
+  readonly id: StoryId;
+  readonly label: string;
 }
 
-function buttonAriaLabel(variant: ButtonVariant, size: ButtonSize): { readonly "aria-label"?: string } {
-  if (size === "icon") {
-    return { "aria-label": `${variant} icon action` };
+const STORIES: readonly StoryEntry[] = [
+  { group: "Foundation", id: "overview", label: "Overview (All)" },
+  { group: "Foundation", id: "tokens", label: "Color Tokens" },
+  { group: "Foundation", id: "playground", label: "Playground" },
+  { group: "Foundation", id: "theme", label: "Theme Engine" },
+  { group: "Primitives", id: "button", label: "Button" },
+  { group: "Primitives", id: "badge", label: "Badge" },
+  { group: "Primitives", id: "card", label: "Card" },
+  { group: "Primitives", id: "inputs", label: "Input & Textarea" },
+  { group: "Primitives", id: "selection", label: "Select & MultiSelect" },
+  { group: "Primitives", id: "dialog", label: "Dialog" },
+];
+
+const STORY_IDS: ReadonlySet<string> = new Set(STORIES.map((story) => story.id));
+
+function isStoryId(value: string): value is StoryId {
+  return STORY_IDS.has(value);
+}
+
+function initialStoryFromHash(): StoryId {
+  const raw = globalThis.location.hash.replace(/^#/u, "");
+  if (isStoryId(raw)) {
+    return raw;
   }
-  return {};
+  return "overview";
 }
 
 function PreviewHeader(): JSX.Element {
   const { resolvedMode, theme } = useTheme();
   return (
-    <header className="flex flex-wrap items-center justify-between gap-4 border-b border-border pb-4">
-      <div className="flex flex-col gap-1">
-        <div className="flex items-center gap-2">
-          <h1 className="text-xl font-semibold tracking-tight text-foreground">tstack-ui-kit</h1>
-          <Badge variant="info">{theme}</Badge>
-          <Badge variant="outline">{resolvedMode}</Badge>
-        </div>
-        <p className="text-sm text-muted-foreground">
-          Projections token palette and @ui-sdk/react primitives in light and dark mode.
-        </p>
+    <header className="flex flex-wrap items-center justify-between gap-4 border-b border-border bg-card/60 px-6 py-3">
+      <div className="flex items-center gap-2">
+        <h1 className="text-base font-semibold tracking-tight text-foreground">tstack-ui-kit</h1>
+        <Badge variant="info">{theme}</Badge>
+        <Badge variant="outline">{resolvedMode}</Badge>
       </div>
       <div className="flex items-center gap-2">
         <span className="text-xs font-medium text-muted-foreground">Theme</span>
@@ -82,218 +74,102 @@ function PreviewHeader(): JSX.Element {
   );
 }
 
-function ButtonsSection(): JSX.Element {
-  return (
-    <Card>
-      <CardHeader>
-        <CardTitle>Button</CardTitle>
-        <CardDescription>Five variants across default, small, and icon sizes.</CardDescription>
-      </CardHeader>
-      <CardContent className="flex flex-col gap-3">
-        {BUTTON_VARIANTS.map((variant) => (
-          <div className="flex flex-wrap items-center gap-2" key={variant}>
-            {BUTTON_SIZES.map((size) => (
-              <Button key={`${variant}-${size}`} size={size} variant={variant} {...buttonAriaLabel(variant, size)}>
-                {buttonContent(variant, size)}
-              </Button>
-            ))}
-          </div>
-        ))}
-      </CardContent>
-    </Card>
-  );
+function sidebarItemClass(isActive: boolean): string {
+  if (isActive) {
+    return "bg-accent font-medium text-accent-foreground";
+  }
+  return "text-muted-foreground hover:bg-accent/60 hover:text-foreground";
 }
 
-function BadgesSection(): JSX.Element {
-  return (
-    <Card>
-      <CardHeader>
-        <CardTitle>Badge</CardTitle>
-        <CardDescription>Seven semantic and neutral status badges.</CardDescription>
-      </CardHeader>
-      <CardContent className="flex flex-wrap items-center gap-2">
-        {BADGE_VARIANTS.map((variant) => (
-          <Badge key={variant} variant={variant}>
-            {variant}
-          </Badge>
-        ))}
-      </CardContent>
-    </Card>
-  );
+function sidebarAriaCurrent(isActive: boolean): { readonly "aria-current"?: "page" } {
+  if (isActive) {
+    return { "aria-current": "page" };
+  }
+  return {};
 }
 
-function CardsSection(): JSX.Element {
+function SidebarGroup({
+  active,
+  group,
+  onSelect,
+}: {
+  readonly active: StoryId;
+  readonly group: StoryEntry["group"];
+  readonly onSelect: (id: StoryId) => void;
+}): JSX.Element {
+  const entries = STORIES.filter((story) => story.group === group);
   return (
-    <div className="grid gap-4 md:grid-cols-2">
-      <Card size="default">
-        <CardHeader>
-          <CardTitle>Card (default)</CardTitle>
-          <CardDescription>Standard card spacing with header, body, and footer.</CardDescription>
-        </CardHeader>
-        <CardContent>
-          <p className="text-sm text-foreground">Uses surface, border, and foreground tokens seamlessly.</p>
-        </CardContent>
-        <CardFooter className="justify-between text-xs text-muted-foreground">
-          <span>Default footer</span>
-          <Badge variant="success">Ready</Badge>
-        </CardFooter>
-      </Card>
-      <Card size="sm">
-        <CardHeader>
-          <CardTitle>Card (sm)</CardTitle>
-          <CardDescription>Compact density for dense boards and panels.</CardDescription>
-        </CardHeader>
-        <CardContent>
-          <p className="text-sm text-foreground">
-            Reduced vertical and horizontal padding via data-size=&quot;sm&quot;.
-          </p>
-        </CardContent>
-        <CardFooter className="justify-between text-xs text-muted-foreground">
-          <span>Compact footer</span>
-          <Badge variant="warning">Compact</Badge>
-        </CardFooter>
-      </Card>
+    <div className="flex flex-col gap-1">
+      <span className="px-2.5 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">{group}</span>
+      {entries.map((story) => (
+        <button
+          className={cn(
+            "flex w-full cursor-pointer items-center rounded-md px-2.5 py-1.5 text-left text-sm transition-colors",
+            sidebarItemClass(active === story.id),
+          )}
+          key={story.id}
+          onClick={() => {
+            onSelect(story.id);
+          }}
+          type="button"
+          {...sidebarAriaCurrent(active === story.id)}
+        >
+          {story.label}
+        </button>
+      ))}
     </div>
   );
 }
 
-function InputsSection(): JSX.Element {
-  const [title, setTitle] = useState("Order #402");
-  const [notes, setNotes] = useState("Verify light and dark contrast tokens.");
+function OverviewStory(): JSX.Element {
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle>Input &amp; Textarea</CardTitle>
-        <CardDescription>Form text controls with shared border, ring, and muted placeholder tokens.</CardDescription>
-      </CardHeader>
-      <CardContent className="grid gap-4 md:grid-cols-2">
-        <label className="flex flex-col gap-1.5 text-sm font-medium text-foreground">
-          <span>Title</span>
-          <Input
-            aria-label="Title"
-            onChange={(event) => {
-              setTitle(event.target.value);
-            }}
-            placeholder="Enter title"
-            value={title}
-          />
-        </label>
-        <label className="flex flex-col gap-1.5 text-sm font-medium text-foreground">
-          <span>Notes</span>
-          <Textarea
-            aria-label="Notes"
-            onChange={(event) => {
-              setNotes(event.target.value);
-            }}
-            placeholder="Enter notes"
-            value={notes}
-          />
-        </label>
-      </CardContent>
-    </Card>
+    <div className="flex flex-col gap-6">
+      <PlaygroundStory />
+      <ButtonsSection />
+      <BadgesSection />
+      <CardsSection />
+      <InputsSection />
+      <SelectionSection />
+      <DialogSection />
+      <ThemeSection />
+    </div>
   );
 }
 
-function SelectionSection(): JSX.Element {
-  const [selectedSurface, setSelectedSurface] = useState("projections");
-  const [selectedTags, setSelectedTags] = useState<string[]>(["tailwind", "tokens"]);
-  return (
-    <Card>
-      <CardHeader>
-        <CardTitle>Select &amp; MultiSelect</CardTitle>
-        <CardDescription>Single-value and multi-value combobox selection backed by @ui-sdk/react.</CardDescription>
-      </CardHeader>
-      <CardContent className="grid gap-4 md:grid-cols-2">
-        <div className="flex flex-col gap-1.5">
-          <span className="text-sm font-medium text-foreground">Target Surface</span>
-          <Select
-            aria-label="Target Surface"
-            items={TARGET_OPTIONS}
-            onValueChange={setSelectedSurface}
-            placeholder="Choose a surface"
-            value={selectedSurface}
-          />
-        </div>
-        <div className="flex flex-col gap-1.5">
-          <span className="text-sm font-medium text-foreground">Capabilities</span>
-          <MultiSelect
-            aria-label="Capabilities"
-            emptyText="No matching capabilities."
-            items={TAG_OPTIONS}
-            onValueChange={setSelectedTags}
-            placeholder="Add capabilities"
-            value={selectedTags}
-          />
-        </div>
-      </CardContent>
-    </Card>
-  );
-}
-
-function DialogSection(): JSX.Element {
-  const [open, setOpen] = useState(false);
-  return (
-    <Card>
-      <CardHeader>
-        <CardTitle>Dialog</CardTitle>
-        <CardDescription>Accessible modal overlay with backdrop, close button, and footer actions.</CardDescription>
-      </CardHeader>
-      <CardContent className="flex items-center justify-between gap-4">
-        <p className="text-sm text-muted-foreground">Open the modal dialog to inspect floating surface tokens.</p>
-        <Button
-          onClick={() => {
-            setOpen(true);
-          }}
-        >
-          Open Dialog
-        </Button>
-        <Dialog
-          description="Confirm the preview configuration before publishing."
-          footer={
-            <>
-              <Button
-                onClick={() => {
-                  setOpen(false);
-                }}
-                variant="outline"
-              >
-                Cancel
-              </Button>
-              <Button
-                onClick={() => {
-                  setOpen(false);
-                }}
-              >
-                Confirm
-              </Button>
-            </>
-          }
-          onOpenChange={setOpen}
-          open={open}
-          title="Preview Dialog"
-        >
-          <p className="text-sm text-foreground">
-            Modal content uses popover, border, and shadow-float tokens across light and dark modes.
-          </p>
-        </Dialog>
-      </CardContent>
-    </Card>
-  );
-}
+const STORY_RENDERERS: Readonly<Record<StoryId, () => JSX.Element>> = {
+  badge: () => <BadgesSection />,
+  button: () => <ButtonsSection />,
+  card: () => <CardsSection />,
+  dialog: () => <DialogSection />,
+  inputs: () => <InputsSection />,
+  overview: () => <OverviewStory />,
+  playground: () => <PlaygroundStory />,
+  selection: () => <SelectionSection />,
+  theme: () => <ThemeSection />,
+  tokens: () => <TokensStory />,
+};
 
 function PreviewApp(): JSX.Element {
+  const [active, setActive] = useState<StoryId>(initialStoryFromHash);
+
+  function selectStory(id: StoryId): void {
+    setActive(id);
+    if (globalThis.location.hash !== `#${id}`) {
+      globalThis.history.replaceState(null, "", `#${id}`);
+    }
+  }
+
   return (
-    <main className="min-h-screen bg-background px-6 py-8 text-foreground">
-      <div className="mx-auto flex max-w-5xl flex-col gap-6">
-        <PreviewHeader />
-        <ButtonsSection />
-        <BadgesSection />
-        <CardsSection />
-        <InputsSection />
-        <SelectionSection />
-        <DialogSection />
+    <div className="flex min-h-screen flex-col bg-background text-foreground">
+      <PreviewHeader />
+      <div className="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-6 px-4 py-6 md:flex-row md:px-6">
+        <aside aria-label="Component navigation" className="flex w-full shrink-0 flex-col gap-5 md:w-52">
+          <SidebarGroup active={active} group="Foundation" onSelect={selectStory} />
+          <SidebarGroup active={active} group="Primitives" onSelect={selectStory} />
+        </aside>
+        <main className="min-w-0 flex-1">{STORY_RENDERERS[active]()}</main>
       </div>
-    </main>
+    </div>
   );
 }
 
