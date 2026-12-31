@@ -59,8 +59,17 @@ function driveThemeToggle(
   return [before, dark, restored];
 }
 
+function driveMockupStudioSwitch(container: HTMLElement): readonly [boolean, boolean] {
+  clickElement(findByText(container, "button", "Mockups Studio"));
+  const hasInitial = container.textContent.includes("Order #418 — Shared UI Workbench");
+  clickElement(findByText(container, "button", "Fabric — Surface Directory"));
+  const hasSwitched = container.textContent.includes("Waiter Board (/)");
+  return [hasInitial, hasSwitched];
+}
+
 function runPreviewScenario(): {
   readonly dialogOutcome: readonly [boolean, boolean];
+  readonly mockupSwitch: readonly [boolean, boolean];
   readonly summary: ReturnType<typeof readPreviewSummary>;
   readonly themeStates: ReturnType<typeof driveThemeToggle>;
 } {
@@ -72,11 +81,11 @@ function runPreviewScenario(): {
   );
 
   try {
-    return {
-      dialogOutcome: driveDialogPreview(rendered.container),
-      summary: readPreviewSummary(rendered.container),
-      themeStates: driveThemeToggle(rendered.container),
-    };
+    const dialogOutcome = driveDialogPreview(rendered.container);
+    const summary = readPreviewSummary(rendered.container);
+    const themeStates = driveThemeToggle(rendered.container);
+    const mockupSwitch = driveMockupStudioSwitch(rendered.container);
+    return { dialogOutcome, mockupSwitch, summary, themeStates };
   } finally {
     rendered.unmount();
     resetThemeDom();
@@ -86,11 +95,13 @@ function runPreviewScenario(): {
 it("renders PreviewApp with all 9 controls and toggles light/dark mode", { timeout: 10_000 }, () => {
   expect.hasAssertions();
 
-  const { dialogOutcome, summary, themeStates } = runPreviewScenario();
+  const { dialogOutcome, mockupSwitch, summary, themeStates } = runPreviewScenario();
 
   expect(summary).toStrictEqual({ countsSatisfied: true, missingControls: [] });
 
   expect(dialogOutcome).toStrictEqual([true, true]);
+
+  expect(mockupSwitch).toStrictEqual([true, true]);
 
   expect(themeStates).toStrictEqual([
     ["", false],

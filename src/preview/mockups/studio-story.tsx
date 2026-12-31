@@ -26,7 +26,8 @@ function selectorCardClass(isActive: boolean): string {
 
 function renderActiveMockup(mockup: MockupEntry | undefined): JSX.Element | null {
   if (mockup) {
-    return mockup.component();
+    const ActiveComponent = mockup.component;
+    return <ActiveComponent key={mockup.id} />;
   }
   return null;
 }
