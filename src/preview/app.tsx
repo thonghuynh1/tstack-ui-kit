@@ -9,6 +9,7 @@ import {
 } from "./stories.tsx";
 import { ThemeSection, TokensStory } from "./tokens-story.tsx";
 import type { JSX } from "react";
+import { MockupsStudioStory } from "./mockups/studio-story.tsx";
 import { PlaygroundStory } from "./playground-story.tsx";
 import { useState } from "react";
 
@@ -16,6 +17,7 @@ type StoryId =
   | "overview"
   | "tokens"
   | "playground"
+  | "mockups"
   | "button"
   | "badge"
   | "card"
@@ -33,8 +35,9 @@ interface StoryEntry {
 const STORIES: readonly StoryEntry[] = [
   { group: "Foundation", id: "overview", label: "Overview (All)" },
   { group: "Foundation", id: "tokens", label: "Color Tokens" },
-  { group: "Foundation", id: "playground", label: "Playground" },
   { group: "Foundation", id: "theme", label: "Theme Engine" },
+  { group: "Foundation", id: "playground", label: "Playground" },
+  { group: "Foundation", id: "mockups", label: "Mockups Studio" },
   { group: "Primitives", id: "button", label: "Button" },
   { group: "Primitives", id: "badge", label: "Badge" },
   { group: "Primitives", id: "card", label: "Card" },
@@ -60,8 +63,8 @@ function initialStoryFromHash(): StoryId {
 function PreviewHeader(): JSX.Element {
   const { resolvedMode, theme } = useTheme();
   return (
-    <header className="flex flex-wrap items-center justify-between gap-4 border-b border-border bg-card/60 px-6 py-3">
-      <div className="flex items-center gap-2">
+    <header className="sticky top-0 z-20 flex flex-wrap items-center justify-between gap-3 border-b border-border bg-card/90 px-4 py-3 backdrop-blur-xs md:px-6">
+      <div className="flex flex-wrap items-center gap-2">
         <h1 className="text-base font-semibold tracking-tight text-foreground">tstack-ui-kit</h1>
         <Badge variant="info">{theme}</Badge>
         <Badge variant="outline">{resolvedMode}</Badge>
@@ -99,24 +102,26 @@ function SidebarGroup({
 }): JSX.Element {
   const entries = STORIES.filter((story) => story.group === group);
   return (
-    <div className="flex flex-col gap-1">
-      <span className="px-2.5 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">{group}</span>
-      {entries.map((story) => (
-        <button
-          className={cn(
-            "flex w-full cursor-pointer items-center rounded-md px-2.5 py-1.5 text-left text-sm transition-colors",
-            sidebarItemClass(active === story.id),
-          )}
-          key={story.id}
-          onClick={() => {
-            onSelect(story.id);
-          }}
-          type="button"
-          {...sidebarAriaCurrent(active === story.id)}
-        >
-          {story.label}
-        </button>
-      ))}
+    <div className="flex flex-col gap-1.5">
+      <span className="px-2 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">{group}</span>
+      <div className="flex flex-row flex-wrap gap-1 md:flex-col">
+        {entries.map((story) => (
+          <button
+            className={cn(
+              "cursor-pointer rounded-md px-2.5 py-1.5 text-left text-sm transition-colors md:w-full",
+              sidebarItemClass(active === story.id),
+            )}
+            key={story.id}
+            onClick={() => {
+              onSelect(story.id);
+            }}
+            type="button"
+            {...sidebarAriaCurrent(active === story.id)}
+          >
+            {story.label}
+          </button>
+        ))}
+      </div>
     </div>
   );
 }
@@ -142,6 +147,7 @@ const STORY_RENDERERS: Readonly<Record<StoryId, () => JSX.Element>> = {
   card: () => <CardsSection />,
   dialog: () => <DialogSection />,
   inputs: () => <InputsSection />,
+  mockups: () => <MockupsStudioStory />,
   overview: () => <OverviewStory />,
   playground: () => <PlaygroundStory />,
   selection: () => <SelectionSection />,
@@ -163,7 +169,7 @@ function PreviewApp(): JSX.Element {
     <div className="flex min-h-screen flex-col bg-background text-foreground">
       <PreviewHeader />
       <div className="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-6 px-4 py-6 md:flex-row md:px-6">
-        <aside aria-label="Component navigation" className="flex w-full shrink-0 flex-col gap-5 md:w-52">
+        <aside aria-label="Component navigation" className="flex w-full shrink-0 flex-col gap-4 md:w-56">
           <SidebarGroup active={active} group="Foundation" onSelect={selectStory} />
           <SidebarGroup active={active} group="Primitives" onSelect={selectStory} />
         </aside>
