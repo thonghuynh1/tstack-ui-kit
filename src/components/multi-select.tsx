@@ -1,4 +1,4 @@
-import { Check, ChevronDown, X } from "lucide-react";
+import { Check, ChevronDown, CloseIcon } from "./icons.tsx";
 import {
   Combobox,
   ComboboxChip,
@@ -75,7 +75,7 @@ function renderChip(itemValue: string, label: string): JSX.Element {
     <ComboboxChip className={MULTI_SELECT_CHIP_BASE} key={itemValue} value={itemValue}>
       {label}
       <ComboboxChipRemove aria-label={`Remove ${label}`} className={MULTI_SELECT_CHIP_REMOVE_BASE}>
-        <X aria-hidden="true" className="size-3" />
+        <CloseIcon aria-hidden="true" className="size-3" />
       </ComboboxChipRemove>
     </ComboboxChip>
   );

@@ -17,7 +17,7 @@ import {
 } from "../index.ts";
 import type { BadgeVariant, ButtonSize, ButtonVariant, SelectItemOption } from "../index.ts";
 import type { JSX } from "react";
-import { Plus } from "lucide-react";
+import { Plus } from "../components/icons.tsx";
 import { useState } from "react";
 
 const BUTTON_VARIANTS: readonly ButtonVariant[] = ["default", "secondary", "outline", "ghost", "destructive"];

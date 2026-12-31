@@ -28,3 +28,4 @@ export {
   type ThemeMode,
 } from "./lib/theme-storage.ts";
 export { cn } from "./lib/cn.ts";
+export type { ClassValue } from "./lib/cn.ts";

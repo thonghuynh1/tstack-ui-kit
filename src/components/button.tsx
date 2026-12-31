@@ -1,7 +1,5 @@
-import type { ComponentProps, JSX, MouseEvent, MouseEventHandler } from "react";
-import { Button as UiSdkButton } from "@ui-sdk/react/button";
+import type { ComponentProps, JSX } from "react";
 import { cn } from "../lib/cn.ts";
-import { definedProps } from "../lib/props.ts";
 
 type ButtonVariant = "default" | "secondary" | "outline" | "ghost" | "destructive";
 type ButtonSize = "default" | "sm" | "icon";
@@ -28,42 +26,21 @@ const BUTTON_SIZES: Readonly<Record<ButtonSize, string>> = {
   sm: "h-7 rounded-md px-2.5 text-xs",
 };
 
-function isButtonMouseEvent(event: MouseEvent<HTMLElement>): event is MouseEvent<HTMLButtonElement> {
-  return event.currentTarget instanceof HTMLButtonElement;
-}
-
-function forwardClick(onClick: MouseEventHandler<HTMLButtonElement> | undefined): {
-  readonly onClick?: (event: MouseEvent<HTMLElement>) => void;
-} {
-  if (!onClick) {
-    return {};
-  }
-  return {
-    onClick(event: MouseEvent<HTMLElement>): void {
-      if (isButtonMouseEvent(event)) {
-        onClick(event);
-      }
-    },
-  };
-}
-
 function Button({
   className,
-  onClick,
   size = "default",
   type = "button",
   variant = "default",
   ...props
 }: ButtonProps): JSX.Element {
   return (
-    <UiSdkButton
+    <button
       className={cn(BUTTON_BASE, BUTTON_VARIANTS[variant], BUTTON_SIZES[size], className)}
       data-size={size}
       data-slot="button"
       data-variant={variant}
       type={type}
-      {...definedProps(props)}
-      {...forwardClick(onClick)}
+      {...props}
     />
   );
 }

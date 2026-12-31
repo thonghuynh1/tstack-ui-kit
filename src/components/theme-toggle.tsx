@@ -1,5 +1,5 @@
 import type { ComponentProps, JSX, MouseEvent } from "react";
-import { Moon, Sun } from "lucide-react";
+import { Moon, Sun } from "./icons.tsx";
 import { cn } from "../lib/cn.ts";
 import { useTheme } from "../lib/theme.ts";
 

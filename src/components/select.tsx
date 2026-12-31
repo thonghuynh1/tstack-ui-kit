@@ -1,4 +1,4 @@
-import { Check, ChevronDown } from "lucide-react";
+import { Check, ChevronDown } from "./icons.tsx";
 import { SELECT_CONTENT_BASE, SELECT_ITEM_BASE } from "./select-styles.ts";
 import {
   SelectContent,

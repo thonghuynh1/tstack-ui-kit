@@ -1,6 +1,6 @@
 {
   "name": "tstack-ui-kit",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Shared UI kit for tstack apps with Projections Tailwind v4 theme and @ui-sdk/react primitives",
   "files": [
     "dist"
@@ -38,8 +38,6 @@
     "@tailwindcss/vite": "^4.3.5",
     "@ui-sdk/core": "0.1.0-beta.20",
     "@ui-sdk/react": "0.1.0-beta.20",
-    "clsx": "^2.1.1",
-    "lucide-react": "^1.84.0",
     "tailwind-merge": "^3.7.1",
     "tailwindcss": "^4.3.5"
   },

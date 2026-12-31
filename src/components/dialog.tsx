@@ -7,7 +7,7 @@ import {
   Dialog as UiSdkDialog,
 } from "@ui-sdk/react/dialog";
 import type { JSX, ReactNode } from "react";
-import { X } from "lucide-react";
+import { CloseIcon } from "./icons.tsx";
 import { cn } from "../lib/cn.ts";
 import { definedProps } from "../lib/props.ts";
 
@@ -59,7 +59,7 @@ function Dialog({ children, className, description, footer, onOpenChange, open, 
             aria-label="Close"
             className="inline-flex size-7 shrink-0 cursor-pointer items-center justify-center rounded-md text-muted-foreground transition-colors outline-none hover:bg-accent hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
           >
-            <X aria-hidden="true" className="size-4" />
+            <CloseIcon aria-hidden="true" className="size-4" />
           </DialogClose>
         </div>
         <div className="mt-4">{children}</div>

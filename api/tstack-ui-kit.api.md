@@ -4,7 +4,6 @@ The public surface of `src/index.ts`, bundled into one declaration file: every t
 
 ```ts
 import { ComponentProps, JSX, ReactNode } from "react";
-import { ClassValue } from "clsx";
 type BadgeVariant = "default" | "secondary" | "outline" | "destructive" | "success" | "warning" | "info";
 interface BadgeProps extends ComponentProps<"span"> {
   readonly variant?: BadgeVariant;
@@ -16,7 +15,7 @@ interface ButtonProps extends ComponentProps<"button"> {
   readonly variant?: ButtonVariant;
   readonly size?: ButtonSize;
 }
-declare function Button({ className, onClick, size, type, variant, ...props }: ButtonProps): JSX.Element;
+declare function Button({ className, size, type, variant, ...props }: ButtonProps): JSX.Element;
 interface CardProps extends ComponentProps<"div"> {
   readonly size?: "default" | "sm";
 }
@@ -37,7 +36,7 @@ interface DialogProps {
 }
 declare function Dialog({ children, className, description, footer, onOpenChange, open, title }: DialogProps): JSX.Element;
 type InputProps = ComponentProps<"input">;
-declare function Input({ className, defaultValue, type, value, ...props }: InputProps): JSX.Element;
+declare function Input({ className, type, ...props }: InputProps): JSX.Element;
 interface SelectItemOption {
   readonly value: string;
   readonly label: string;
@@ -65,7 +64,7 @@ interface MultiSelectProps {
 }
 declare function MultiSelect({ "aria-label": ariaLabel, className, disabled, emptyText, items, onValueChange, placeholder, value }: MultiSelectProps): JSX.Element;
 type TextareaProps = ComponentProps<"textarea">;
-declare function Textarea({ className, defaultValue, onSubmit, value, ...props }: TextareaProps): JSX.Element;
+declare function Textarea({ className, ...props }: TextareaProps): JSX.Element;
 declare const TSTACK_THEME_STORAGE_KEY = "tstack-ui:theme";
 declare const themes: readonly [{
   readonly id: "projections";
@@ -100,6 +99,9 @@ interface ThemeToggleProps extends Omit<ComponentProps<"button">, "children"> {
   readonly label?: string;
 }
 declare function ThemeToggle({ "aria-label": ariaLabel, className, label, onClick, type, ...props }: ThemeToggleProps): JSX.Element;
-declare function cn(...inputs: ClassValue[]): string;
-export { Badge, type BadgeProps, type BadgeVariant, Button, type ButtonProps, type ButtonSize, type ButtonVariant, Card, CardContent, CardDescription, CardFooter, CardHeader, type CardProps, CardTitle, Dialog, type DialogProps, Input, type InputProps, MultiSelect, type MultiSelectProps, type ResolvedThemeMode, Select, type SelectItemOption, type SelectProps, type StoredThemeState, TSTACK_THEME_STORAGE_KEY, Textarea, type TextareaProps, type ThemeContextValue, type ThemeId, type ThemeMode, ThemeProvider, type ThemeProviderProps, ThemeToggle, type ThemeToggleProps, applyStoredTheme, cn, parseStoredTheme, resolveDarkMode, themes, useTheme };
+type ClassDictionary = Readonly<Record<string, unknown>>;
+type ClassValue = ClassArray | ClassDictionary | string | number | bigint | boolean | null | undefined;
+type ClassArray = readonly ClassValue[];
+declare function cn(...inputs: readonly ClassValue[]): string;
+export { Badge, type BadgeProps, type BadgeVariant, Button, type ButtonProps, type ButtonSize, type ButtonVariant, Card, CardContent, CardDescription, CardFooter, CardHeader, type CardProps, CardTitle, type ClassValue, Dialog, type DialogProps, Input, type InputProps, MultiSelect, type MultiSelectProps, type ResolvedThemeMode, Select, type SelectItemOption, type SelectProps, type StoredThemeState, TSTACK_THEME_STORAGE_KEY, Textarea, type TextareaProps, type ThemeContextValue, type ThemeId, type ThemeMode, ThemeProvider, type ThemeProviderProps, ThemeToggle, type ThemeToggleProps, applyStoredTheme, cn, parseStoredTheme, resolveDarkMode, themes, useTheme };
 ```
