@@ -1,0 +1,227 @@
+{
+  "current": {
+    "meta": {
+      "app": "tstack",
+      "description": "Versioned JSON prototype: responsive stat grid, search filter, verdict controls, and modal.",
+      "slug": "agent-pr-triage",
+      "status": "draft",
+      "tags": ["review", "workflow", "responsive"],
+      "title": "Agent PR Triage (Dynamic JSON)"
+    },
+    "revision": {
+      "author": "agent",
+      "note": "Initial responsive v1.0 schema with container-query grid and search input",
+      "number": 1,
+      "updatedAt": "2026-12-31T00:00:00.000Z"
+    },
+    "root": {
+      "children": [
+        {
+          "children": [
+            {
+              "badge": {
+                "label": "live",
+                "variant": "info"
+              },
+              "hint": "Active queue",
+              "label": "Open Reviews",
+              "type": "stat",
+              "value": "4"
+            },
+            {
+              "badge": {
+                "label": "{{decision}}",
+                "variant": "warning"
+              },
+              "hint": "Selected verdict",
+              "label": "Current Verdict",
+              "type": "stat",
+              "value": "{{decision}}"
+            },
+            {
+              "badge": {
+                "label": "v1.0",
+                "variant": "success"
+              },
+              "hint": "Container responsive",
+              "label": "Schema",
+              "type": "stat",
+              "value": "Projections"
+            }
+          ],
+          "cols": 3,
+          "type": "grid"
+        },
+        {
+          "badge": {
+            "label": "json v1.0",
+            "variant": "info"
+          },
+          "children": [
+            {
+              "bind": "filter",
+              "label": "Filter Findings",
+              "placeholder": "Search files, rules, or findings...",
+              "type": "search-input"
+            },
+            {
+              "children": [
+                {
+                  "bind": "decision",
+                  "label": "Review Verdict",
+                  "options": [
+                    {
+                      "label": "Needs Changes",
+                      "value": "needs-changes"
+                    },
+                    {
+                      "label": "Approve & Merge",
+                      "value": "approved"
+                    },
+                    {
+                      "label": "Park for Later",
+                      "value": "parked"
+                    }
+                  ],
+                  "type": "select"
+                },
+                {
+                  "bind": "scopes",
+                  "label": "Affected Scopes",
+                  "options": [
+                    {
+                      "label": "Tokens",
+                      "value": "tokens"
+                    },
+                    {
+                      "label": "Primitives",
+                      "value": "primitives"
+                    },
+                    {
+                      "label": "Fabric API",
+                      "value": "fabric"
+                    },
+                    {
+                      "label": "Mobile",
+                      "value": "mobile"
+                    }
+                  ],
+                  "type": "multi-select"
+                }
+              ],
+              "cols": 2,
+              "type": "grid"
+            },
+            {
+              "bind": "comment",
+              "label": "Feedback for Agent",
+              "placeholder": "Tell the agent what to adjust...",
+              "rows": 3,
+              "type": "textarea"
+            },
+            {
+              "children": [
+                {
+                  "label": "Verdict saved: {{decision}} ({{scopes}})",
+                  "type": "badge",
+                  "variant": "success"
+                },
+                {
+                  "action": {
+                    "kind": "reset"
+                  },
+                  "label": "Reset Prototype",
+                  "size": "sm",
+                  "type": "button",
+                  "variant": "ghost"
+                }
+              ],
+              "justify": "between",
+              "type": "row",
+              "when": {
+                "equals": true,
+                "key": "submitted"
+              }
+            },
+            {
+              "children": [
+                {
+                  "content": "Selected scopes: {{scopes}}. Reviewer note: {{comment}}",
+                  "tone": "muted",
+                  "type": "text"
+                }
+              ],
+              "confirmAction": {
+                "kind": "batch",
+                "steps": [
+                  {
+                    "key": "submitted",
+                    "kind": "set",
+                    "value": true
+                  },
+                  {
+                    "key": "confirmOpen",
+                    "kind": "set",
+                    "value": false
+                  }
+                ]
+              },
+              "confirmLabel": "Send Verdict",
+              "description": "Confirm submitting verdict '{{decision}}' back to the agent.",
+              "openBind": "confirmOpen",
+              "title": "Submit Triage Verdict",
+              "type": "dialog"
+            }
+          ],
+          "description": "Rendered from schemaVersion 1.0 JSON — resize Desktop/Tablet/Mobile to test @container grids.",
+          "footer": [
+            {
+              "label": "Scopes: {{scopes}}",
+              "type": "badge",
+              "variant": "outline"
+            },
+            {
+              "children": [
+                {
+                  "action": {
+                    "kind": "reset"
+                  },
+                  "label": "Reset",
+                  "size": "sm",
+                  "type": "button",
+                  "variant": "outline"
+                },
+                {
+                  "action": {
+                    "key": "confirmOpen",
+                    "kind": "set",
+                    "value": true
+                  },
+                  "label": "Submit Verdict",
+                  "size": "sm",
+                  "type": "button",
+                  "variant": "default"
+                }
+              ],
+              "type": "row"
+            }
+          ],
+          "title": "Agent PR #109 — Dynamic Mockup Protocol",
+          "type": "card"
+        }
+      ],
+      "gap": "md",
+      "type": "stack"
+    },
+    "schemaVersion": "1.0",
+    "state": {
+      "comment": "Looks clean on desktop — check compact spacing at 390px mobile.",
+      "confirmOpen": false,
+      "decision": "approved",
+      "filter": "",
+      "scopes": ["primitives", "fabric"],
+      "submitted": false
+    }
+  },
+  "history": []
+}

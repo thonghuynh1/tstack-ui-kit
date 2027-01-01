@@ -22,6 +22,7 @@ const SIZE_ITEMS: readonly SelectItemOption[] = [
 ];
 
 interface PlaygroundState {
+  readonly className: string;
   readonly disabled: boolean;
   readonly label: string;
   readonly size: ButtonSize;
@@ -47,6 +48,9 @@ function snippetBody(state: PlaygroundState): string {
 
 function buildSnippet(state: PlaygroundState): string {
   const attrs = [`variant="${state.variant}"`, `size="${state.size}"`];
+  if (state.className.trim() !== "") {
+    attrs.push(`className="${state.className.trim()}"`);
+  }
   if (state.disabled) {
     attrs.push("disabled");
   }
@@ -156,8 +160,35 @@ function PlaygroundControls({ onChange, state }: PlaygroundControlsProps): JSX.E
   );
 }
 
+function PlaygroundStage({
+  clicks,
+  onClick,
+  state,
+}: {
+  readonly clicks: number;
+  readonly onClick: () => void;
+  readonly state: PlaygroundState;
+}): JSX.Element {
+  return (
+    <div className="flex min-h-24 items-center justify-between gap-4 rounded-lg border border-dashed border-border bg-muted/50 px-6 py-4">
+      <Button
+        className={state.className}
+        disabled={state.disabled}
+        onClick={onClick}
+        size={state.size}
+        variant={state.variant}
+        {...iconAriaProp(state.size, state.label)}
+      >
+        {renderStageContent(state.size, state.label)}
+      </Button>
+      <Badge variant="outline">Clicks: {String(clicks)}</Badge>
+    </div>
+  );
+}
+
 function PlaygroundStory(): JSX.Element {
   const [state, setState] = useState<PlaygroundState>({
+    className: "",
     disabled: false,
     label: "Deploy Slice",
     size: "default",
@@ -169,24 +200,29 @@ function PlaygroundStory(): JSX.Element {
     <Card>
       <CardHeader>
         <CardTitle>Interactive Playground</CardTitle>
-        <CardDescription>Toggle props live and inspect the generated JSX snippet.</CardDescription>
+        <CardDescription>Toggle props and className overrides live and inspect the generated JSX.</CardDescription>
       </CardHeader>
       <CardContent className="flex flex-col gap-5">
         <PlaygroundControls onChange={setState} state={state} />
-        <div className="flex min-h-24 items-center justify-between gap-4 rounded-lg border border-dashed border-border bg-muted/50 px-6 py-4">
-          <Button
-            disabled={state.disabled}
-            onClick={() => {
-              setClicks((prev) => prev + CLICK_STEP);
+        <label className="flex flex-col gap-1.5">
+          <span className="text-xs font-medium text-muted-foreground">className override</span>
+          <Input
+            aria-label="Playground className"
+            className="font-mono text-xs"
+            onChange={(event) => {
+              setState({ ...state, className: event.target.value });
             }}
-            size={state.size}
-            variant={state.variant}
-            {...iconAriaProp(state.size, state.label)}
-          >
-            {renderStageContent(state.size, state.label)}
-          </Button>
-          <Badge variant="outline">Clicks: {String(clicks)}</Badge>
-        </div>
+            placeholder="e.g. rounded-full px-6 uppercase tracking-wide"
+            value={state.className}
+          />
+        </label>
+        <PlaygroundStage
+          clicks={clicks}
+          onClick={() => {
+            setClicks((prev) => prev + CLICK_STEP);
+          }}
+          state={state}
+        />
         <pre className="overflow-x-auto rounded-md border border-border bg-muted px-3 py-2 text-xs text-foreground">
           <code>{buildSnippet(state)}</code>
         </pre>

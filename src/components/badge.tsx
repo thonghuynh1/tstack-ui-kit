@@ -1,7 +1,7 @@
 import type { ComponentProps, JSX } from "react";
 import { cn } from "../lib/cn.ts";
 
-type BadgeVariant = "default" | "secondary" | "outline" | "destructive" | "success" | "warning" | "info";
+type BadgeVariant = "default" | "secondary" | "outline" | "destructive" | "success" | "warning" | "info" | "moved";
 
 interface BadgeProps extends ComponentProps<"span"> {
   readonly variant?: BadgeVariant;
@@ -13,6 +13,7 @@ const BADGE_VARIANTS: Readonly<Record<BadgeVariant, string>> = {
   default: "border-transparent bg-primary text-primary-foreground",
   destructive: "border-[color:var(--red-border)] bg-[color:var(--red-bg)] text-[color:var(--red)]",
   info: "border-[color:var(--blue-border)] bg-[color:var(--blue-bg)] text-[color:var(--blue)]",
+  moved: "border-[color:var(--moved-border)] bg-[color:var(--moved-bg)] text-[color:var(--moved)]",
   outline: "border-border text-foreground",
   secondary: "border-transparent bg-secondary text-secondary-foreground",
   success: "border-[color:var(--green-border)] bg-[color:var(--green-bg)] text-[color:var(--green)]",

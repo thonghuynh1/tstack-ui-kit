@@ -1,0 +1,78 @@
+{
+  "current": {
+    "meta": {
+      "app": "fabric",
+      "description": "Responsive search + environment filter bar with mounted surface cards.",
+      "slug": "fabric-app-shell",
+      "status": "draft",
+      "tags": ["fabric", "directory", "responsive"],
+      "title": "Fabric — Surface Directory"
+    },
+    "revision": {
+      "author": "agent",
+      "note": "Converted from static TSX into single-file versioned JSON spec",
+      "number": 1,
+      "updatedAt": "2027-01-01T08:00:00.000Z"
+    },
+    "root": {
+      "children": [
+        {
+          "children": [
+            {
+              "bind": "query",
+              "placeholder": "Filter services or routes...",
+              "type": "search-input"
+            },
+            {
+              "bind": "target",
+              "options": [
+                { "label": "Local Dev", "value": "local" },
+                { "label": "Dynamic Fabric", "value": "fabric" },
+                { "label": "Production", "value": "prod" }
+              ],
+              "type": "select"
+            }
+          ],
+          "cols": 2,
+          "type": "grid"
+        },
+        {
+          "children": [
+            {
+              "children": [],
+              "description": "Live collaboration board on tstack-ui-kit.",
+              "footer": [
+                { "label": "Healthy", "type": "badge", "variant": "success" },
+                { "label": "Open", "size": "sm", "type": "button", "variant": "outline" }
+              ],
+              "size": "sm",
+              "title": "Waiter Board (/)",
+              "type": "card"
+            },
+            {
+              "children": [],
+              "description": "Tokens, components, and prototype mockups.",
+              "footer": [
+                { "label": "{{target}}", "type": "badge", "variant": "info" },
+                { "label": "Inspect", "size": "sm", "type": "button", "variant": "secondary" }
+              ],
+              "size": "sm",
+              "title": "UI Workbench (/ui-kit)",
+              "type": "card"
+            }
+          ],
+          "cols": 2,
+          "type": "grid"
+        }
+      ],
+      "gap": "md",
+      "type": "stack"
+    },
+    "schemaVersion": "1.0",
+    "state": {
+      "query": "",
+      "target": "fabric"
+    }
+  },
+  "history": []
+}

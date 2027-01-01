@@ -79,4 +79,13 @@ function CloseIcon(props: IconProps): JSX.Element {
   );
 }
 
-export { Check, ChevronDown, CloseIcon, Moon, Plus, Sun };
+function Search(props: IconProps): JSX.Element {
+  return (
+    <IconFrame {...props}>
+      <circle cx="11" cy="11" r="8" />
+      <path d="m21 21-4.3-4.3" />
+    </IconFrame>
+  );
+}
+
+export { Check, ChevronDown, CloseIcon, Moon, Plus, Search, Sun };

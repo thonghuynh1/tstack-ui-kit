@@ -1,198 +1,211 @@
-import { Badge, Button, Card, CardContent, CardDescription, CardHeader, CardTitle, cn } from "../../index.ts";
-import type { BadgeVariant, ButtonVariant } from "../../index.ts";
-import type { MockupEntry, MockupId } from "./registry.ts";
+import { Badge, Button, Resizable, ResizableHandle, ResizablePanel, cn } from "../../index.ts";
+import type { FrameTheme, ViewportId } from "./studio-toolbar.tsx";
+import { MockupToolbar, frameThemeProps, viewportWidthClass } from "./studio-toolbar.tsx";
 import type { JSX } from "react";
-import { MOCKUPS } from "./registry.ts";
+import { JsonEditorPanel } from "./studio-panel.tsx";
+import { JsonMockupRenderer } from "./json-renderer.tsx";
+import type { MockupRecord } from "./json-types.ts";
+import { MockupSelector } from "./studio-search.tsx";
+import { VersionSelector } from "./studio-version-bar.tsx";
+import { formatSpecJson } from "./json-handoff.ts";
 import { useState } from "react";
+import { useStudioController } from "./studio-state.ts";
 
-type ViewportId = "desktop" | "tablet" | "mobile";
-type FrameTheme = "inherit" | "light" | "dark";
+const MIN_DELETE_RECORDS = 1;
+const STUDIO_DEFAULT_SPLIT = 64;
+const STUDIO_MIN_SPLIT = 30;
+const STUDIO_MAX_SPLIT = 85;
 
-const VIEWPORTS: readonly { readonly id: ViewportId; readonly label: string; readonly widthClass: string }[] = [
-  { id: "desktop", label: "Desktop (100%)", widthClass: "w-full" },
-  { id: "tablet", label: "Tablet (768px)", widthClass: "w-full max-w-[768px]" },
-  { id: "mobile", label: "Mobile (390px)", widthClass: "w-full max-w-[390px]" },
-];
-
-const FIRST_INDEX = 0;
-const FRAME_THEMES: readonly FrameTheme[] = ["inherit", "light", "dark"];
-
-function selectorCardClass(isActive: boolean): string {
-  if (isActive) {
-    return "border-primary bg-accent/60";
+function readActiveSlug(active: MockupRecord | null): string {
+  if (active === null) {
+    return "";
   }
-  return "border-border bg-card hover:bg-accent/40";
+  return active.current.meta.slug;
 }
 
-function renderActiveMockup(mockup: MockupEntry | undefined): JSX.Element | null {
-  if (mockup) {
-    const ActiveComponent = mockup.component;
-    return <ActiveComponent key={mockup.id} />;
+function readActiveTitle(active: MockupRecord | null): string {
+  if (active === null) {
+    return "No mockup selected";
   }
-  return null;
+  return active.current.meta.title;
 }
 
-function activeButtonVariant(isActive: boolean): ButtonVariant {
-  if (isActive) {
-    return "default";
+function renderActiveCanvas(active: MockupRecord | null, specRevision: number): JSX.Element | null {
+  if (active === null) {
+    return null;
   }
-  return "outline";
+  const { current } = active;
+  return <JsonMockupRenderer key={`${current.meta.slug}-${String(specRevision)}`} spec={current} />;
 }
 
-function statusBadgeVariant(status: MockupEntry["status"]): BadgeVariant {
-  if (status === "ready") {
-    return "success";
-  }
-  return "warning";
-}
-
-function frameThemeProps(theme: FrameTheme): { readonly className: string; readonly "data-theme"?: string } {
-  if (theme === "dark") {
-    return { className: "dark", "data-theme": "dark" };
-  }
-  if (theme === "light") {
-    return { className: "", "data-theme": "light" };
-  }
-  return { className: "" };
-}
-
-function viewportWidthClass(viewport: ViewportId): string {
-  const found = VIEWPORTS.find((item) => item.id === viewport);
-  if (found) {
-    return found.widthClass;
-  }
-  return "w-full";
-}
-
-function defaultMockupId(): MockupId {
-  const first = MOCKUPS[FIRST_INDEX];
-  if (first) {
-    return first.id;
-  }
-  return "waiter-card-detail";
-}
-
-function MockupSelector({
-  activeId,
-  onSelect,
+function PreviewCanvasPane({
+  active,
+  frameTheme,
+  specRevision,
+  viewport,
 }: {
-  readonly activeId: MockupId;
-  readonly onSelect: (id: MockupId) => void;
+  readonly active: MockupRecord | null;
+  readonly frameTheme: FrameTheme;
+  readonly specRevision: number;
+  readonly viewport: ViewportId;
 }): JSX.Element {
+  const scope = frameThemeProps(frameTheme);
   return (
-    <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
-      {MOCKUPS.map((entry) => (
-        <button
+    <section className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-lg border border-border bg-muted/40">
+      <div className="flex shrink-0 flex-wrap items-center justify-between gap-2 border-b border-border bg-card/80 px-3 py-2">
+        <span className="truncate text-xs font-semibold text-foreground">{readActiveTitle(active)}</span>
+        <div className="flex items-center gap-1.5">
+          <Badge variant="outline">{viewport}</Badge>
+          <Badge variant="secondary">{frameTheme}</Badge>
+        </div>
+      </div>
+      <div className="flex min-h-0 flex-1 justify-center overflow-auto p-4">
+        <div
           className={cn(
-            "flex cursor-pointer flex-col gap-1.5 rounded-lg border p-3 text-left transition-colors",
-            selectorCardClass(activeId === entry.id),
+            "@container h-fit rounded-lg border border-border bg-background p-4 text-foreground shadow-sm transition-all",
+            viewportWidthClass(viewport),
+            scope.className,
           )}
-          key={entry.id}
-          onClick={() => {
-            onSelect(entry.id);
-          }}
-          type="button"
+          data-theme={scope["data-theme"]}
         >
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <span className="text-sm font-semibold text-foreground">{entry.title}</span>
-            <div className="flex items-center gap-1.5">
-              <Badge variant="outline">{entry.app}</Badge>
-              <Badge variant={statusBadgeVariant(entry.status)}>{entry.status}</Badge>
-            </div>
-          </div>
-          <span className="text-xs text-muted-foreground">{entry.description}</span>
-        </button>
-      ))}
-    </div>
+          {renderActiveCanvas(active, specRevision)}
+        </div>
+      </div>
+    </section>
   );
 }
 
-function MockupToolbar({
+function EditorPaneContent({
+  controller,
   frameTheme,
-  onFrameTheme,
-  onViewport,
+  record,
   viewport,
 }: {
+  readonly controller: ReturnType<typeof useStudioController>;
   readonly frameTheme: FrameTheme;
-  readonly onFrameTheme: (next: FrameTheme) => void;
-  readonly onViewport: (next: ViewportId) => void;
+  readonly record: MockupRecord;
   readonly viewport: ViewportId;
 }): JSX.Element {
+  const { current: spec } = record;
   return (
-    <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-border bg-muted/60 px-3 py-2">
-      <div className="flex flex-wrap items-center gap-1.5">
-        {VIEWPORTS.map((item) => (
-          <Button
-            key={item.id}
-            onClick={() => {
-              onViewport(item.id);
-            }}
-            size="sm"
-            variant={activeButtonVariant(viewport === item.id)}
-          >
-            {item.label}
-          </Button>
-        ))}
+    <section className="flex min-h-0 flex-1 flex-col overflow-y-auto">
+      <JsonEditorPanel
+        canDelete={controller.core.records.length > MIN_DELETE_RECORDS}
+        draftText={controller.core.draftText || formatSpecJson(spec)}
+        fabricMessage={controller.core.fabricMessage}
+        frameTheme={frameTheme}
+        onChangeDraft={controller.editDraft}
+        onDelete={() => {
+          controller.deleteJson(spec.meta.slug);
+        }}
+        onFormat={() => {
+          controller.formatDraft(spec);
+        }}
+        onImportJson={controller.importJson}
+        onPushFabric={() => {
+          controller.pushFabric(record);
+        }}
+        onRestoreVersion={(revNumber) => {
+          controller.restoreVersion(spec.meta.slug, revNumber);
+        }}
+        onSaveVersion={(note) => {
+          controller.saveVersion(spec.meta.slug, note);
+        }}
+        onToggleStatus={() => {
+          controller.toggleStatus(spec);
+        }}
+        parseError={controller.core.parseError}
+        record={record}
+        viewport={viewport}
+      />
+    </section>
+  );
+}
+
+function StudioWorkspaceSplit({
+  controller,
+  frameTheme,
+  viewport,
+}: {
+  readonly controller: ReturnType<typeof useStudioController>;
+  readonly frameTheme: FrameTheme;
+  readonly viewport: ViewportId;
+}): JSX.Element {
+  const record = controller.activeRecord;
+  const showRightPane = record !== null && controller.core.showEditor;
+  if (!showRightPane) {
+    return (
+      <div className="flex min-h-0 flex-1 flex-col">
+        <PreviewCanvasPane
+          active={record}
+          frameTheme={frameTheme}
+          specRevision={controller.core.specRevision}
+          viewport={viewport}
+        />
       </div>
-      <div className="flex flex-wrap items-center gap-1.5">
-        <span className="text-xs font-medium text-muted-foreground">Frame:</span>
-        {FRAME_THEMES.map((candidate) => (
-          <Button
-            key={candidate}
-            onClick={() => {
-              onFrameTheme(candidate);
-            }}
-            size="sm"
-            variant={activeButtonVariant(frameTheme === candidate)}
-          >
-            {candidate}
-          </Button>
-        ))}
-      </div>
-    </div>
+    );
+  }
+  return (
+    <Resizable
+      className="min-h-0 flex-1 flex-col gap-3 lg:flex-row lg:gap-0"
+      defaultSize={STUDIO_DEFAULT_SPLIT}
+      maxSize={STUDIO_MAX_SPLIT}
+      minSize={STUDIO_MIN_SPLIT}
+      orientation="horizontal"
+    >
+      <ResizablePanel className="basis-auto lg:basis-[var(--resizable-size)]" panel="primary">
+        <PreviewCanvasPane
+          active={record}
+          frameTheme={frameTheme}
+          specRevision={controller.core.specRevision}
+          viewport={viewport}
+        />
+      </ResizablePanel>
+      <ResizableHandle aria-label="Resize mockup and JSON editor" className="hidden lg:flex" />
+      <ResizablePanel panel="secondary">
+        <EditorPaneContent controller={controller} frameTheme={frameTheme} record={record} viewport={viewport} />
+      </ResizablePanel>
+    </Resizable>
   );
 }
 
 function MockupsStudioStory(): JSX.Element {
-  const [activeId, setActiveId] = useState<MockupId>(defaultMockupId);
+  const controller = useStudioController();
   const [viewport, setViewport] = useState<ViewportId>("desktop");
   const [frameTheme, setFrameTheme] = useState<FrameTheme>("inherit");
 
-  const activeMockup = MOCKUPS.find((entry) => entry.id === activeId) ?? MOCKUPS[FIRST_INDEX];
-  const scope = frameThemeProps(frameTheme);
-
   return (
-    <div className="flex flex-col gap-4">
-      <Card>
-        <CardHeader>
-          <CardTitle>Mockups &amp; Prototype Studio</CardTitle>
-          <CardDescription>
-            Drop interactive Figma-style prototypes in src/preview/mockups/&lt;slug&gt;.tsx and register them in
-            registry.ts so humans and agents can test layouts across viewports and themes.
-          </CardDescription>
-        </CardHeader>
-        <CardContent className="flex flex-col gap-4">
-          <MockupSelector activeId={activeId} onSelect={setActiveId} />
-          <MockupToolbar
-            frameTheme={frameTheme}
-            onFrameTheme={setFrameTheme}
-            onViewport={setViewport}
-            viewport={viewport}
+    <div className="flex h-full min-h-0 flex-col gap-3">
+      <div className="flex shrink-0 flex-wrap items-center justify-between gap-2 rounded-lg border border-border bg-card px-3 py-2">
+        <div className="flex flex-wrap items-center gap-2">
+          <MockupSelector
+            activeSlug={readActiveSlug(controller.activeRecord)}
+            items={controller.items}
+            onSelect={controller.selectItem}
           />
-          <div className="flex justify-center overflow-x-auto rounded-lg border border-dashed border-border bg-muted/40 p-4">
-            <div
-              className={cn(
-                "rounded-lg border border-border bg-background p-4 text-foreground shadow-sm transition-all",
-                viewportWidthClass(viewport),
-                scope.className,
-              )}
-              data-theme={scope["data-theme"]}
-            >
-              {renderActiveMockup(activeMockup)}
-            </div>
-          </div>
-        </CardContent>
-      </Card>
+          <VersionSelector
+            onSelectVersion={(revNumber) => {
+              if (controller.activeRecord !== null) {
+                controller.restoreVersion(controller.activeRecord.current.meta.slug, revNumber);
+              }
+            }}
+            record={controller.activeRecord}
+          />
+          <Button onClick={controller.createJson} size="sm" variant="secondary">
+            + New JSON
+          </Button>
+        </div>
+        <MockupToolbar
+          frameTheme={frameTheme}
+          isJson={controller.activeRecord !== null}
+          onFrameTheme={setFrameTheme}
+          onToggleEditor={controller.toggleEditor}
+          onViewport={setViewport}
+          showEditor={controller.core.showEditor}
+          viewport={viewport}
+        />
+      </div>
+      <StudioWorkspaceSplit controller={controller} frameTheme={frameTheme} viewport={viewport} />
     </div>
   );
 }

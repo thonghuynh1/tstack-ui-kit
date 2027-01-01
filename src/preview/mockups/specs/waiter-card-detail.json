@@ -1,0 +1,105 @@
+{
+  "current": {
+    "meta": {
+      "app": "tkitchen",
+      "description": "Interactive card detail + stage selector + ship confirmation modal prototype.",
+      "slug": "waiter-card-detail",
+      "status": "ready",
+      "tags": ["tkitchen", "board", "modal"],
+      "title": "Waiter Board — Card Detail"
+    },
+    "revision": {
+      "author": "agent",
+      "note": "Converted from static TSX into single-file versioned JSON spec",
+      "number": 1,
+      "updatedAt": "2027-01-01T08:00:00.000Z"
+    },
+    "root": {
+      "children": [
+        {
+          "children": [
+            {
+              "children": [
+                {
+                  "content": "Order #418 — Shared UI Workbench",
+                  "tone": "heading",
+                  "type": "text"
+                },
+                { "label": "Plan linked", "type": "badge", "variant": "info" },
+                { "label": "Gates green", "type": "badge", "variant": "success" }
+              ],
+              "type": "row"
+            },
+            {
+              "action": { "key": "confirmOpen", "kind": "set", "value": true },
+              "label": "Ship Slice",
+              "size": "sm",
+              "type": "button",
+              "variant": "default"
+            }
+          ],
+          "className": "border-b border-border pb-3",
+          "justify": "between",
+          "type": "row"
+        },
+        {
+          "children": [
+            {
+              "bind": "column",
+              "label": "Stage",
+              "options": [
+                { "label": "Todo", "value": "todo" },
+                { "label": "Doing", "value": "doing" },
+                { "label": "Done", "value": "done" }
+              ],
+              "type": "select"
+            },
+            {
+              "bind": "labels",
+              "label": "Tags",
+              "options": [
+                { "label": "UI Kit", "value": "ui-kit" },
+                { "label": "Fabric", "value": "fabric" },
+                { "label": "Responsive", "value": "responsive" },
+                { "label": "Needs Review", "value": "review" }
+              ],
+              "type": "multi-select"
+            }
+          ],
+          "cols": 2,
+          "type": "grid"
+        },
+        {
+          "bind": "notes",
+          "label": "Handoff Note",
+          "rows": 3,
+          "type": "textarea"
+        },
+        {
+          "children": [
+            {
+              "content": "Current stage: {{column}}. Ready to publish to main.",
+              "type": "text"
+            }
+          ],
+          "confirmAction": { "key": "confirmOpen", "kind": "set", "value": false },
+          "confirmLabel": "Confirm Ship",
+          "description": "This prototype demonstrates how an agent or human can test a modal confirmation flow.",
+          "openBind": "confirmOpen",
+          "title": "Ship Order #418?",
+          "type": "dialog"
+        }
+      ],
+      "gap": "md",
+      "type": "stack"
+    },
+    "schemaVersion": "1.0",
+    "state": {
+      "column": "doing",
+      "confirmOpen": false,
+      "labels": ["ui-kit", "responsive"],
+      "notes": "Verify token contrast and mobile card wrapping before merge."
+    }
+  },
+  "history": []
+}

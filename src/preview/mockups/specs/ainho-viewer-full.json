@@ -1,0 +1,1141 @@
+{
+  "current": {
+    "meta": {
+      "app": "aiNho",
+      "description": "Full-page interactive JSON prototype of aiNho Viewer (Sessions, Pulse & Lessons, Session Detail) using dumb primitives + className overrides.",
+      "slug": "ainho-viewer-full",
+      "status": "draft",
+      "tags": ["ainho", "full-page", "className", "empty-state"],
+      "title": "aiNho Viewer — Full Page (Dynamic JSON)"
+    },
+    "revision": {
+      "author": "agent",
+      "note": "Consistent success (green) badge for helpful and destructive (red) badge for noise across table, KPI, and modal",
+      "number": 3,
+      "updatedAt": "2027-01-01T04:03:00.000Z"
+    },
+    "root": {
+      "children": [
+        {
+          "children": [
+            {
+              "children": [
+                {
+                  "className": "text-base font-semibold tracking-tight",
+                  "content": "aiNho",
+                  "tone": "heading",
+                  "type": "text"
+                },
+                {
+                  "label": "Viewer",
+                  "type": "badge",
+                  "variant": "info"
+                },
+                {
+                  "bind": "route",
+                  "options": [
+                    {
+                      "label": "Sessions",
+                      "value": "sessions"
+                    },
+                    {
+                      "label": "Pulse & Lessons",
+                      "value": "pulse"
+                    },
+                    {
+                      "label": "Session Detail",
+                      "value": "session"
+                    }
+                  ],
+                  "type": "segmented-control"
+                }
+              ],
+              "gap": "md",
+              "type": "row"
+            },
+            {
+              "children": [
+                {
+                  "action": {
+                    "key": "storeBusy",
+                    "kind": "toggle"
+                  },
+                  "label": "Toggle Store Busy",
+                  "size": "sm",
+                  "type": "button",
+                  "variant": "ghost"
+                },
+                {
+                  "label": "dev-workstation",
+                  "type": "badge",
+                  "variant": "outline"
+                }
+              ],
+              "type": "row"
+            }
+          ],
+          "className": "border-b border-border pb-3",
+          "justify": "between",
+          "type": "row"
+        },
+        {
+          "description": "Import or R2 sync is currently writing to DuckDB. Retrying automatically...",
+          "title": "Store busy — import or sync is running",
+          "type": "alert",
+          "variant": "warning",
+          "when": {
+            "equals": true,
+            "key": "storeBusy"
+          }
+        },
+        {
+          "children": [
+            {
+              "children": [
+                {
+                  "children": [
+                    {
+                      "className": "text-xl font-semibold tracking-tight",
+                      "content": "Session Viewer",
+                      "tone": "heading",
+                      "type": "text"
+                    },
+                    {
+                      "label": "142 sessions",
+                      "type": "badge",
+                      "variant": "secondary"
+                    }
+                  ],
+                  "type": "row"
+                },
+                {
+                  "children": [
+                    {
+                      "action": {
+                        "key": "showEmptySessions",
+                        "kind": "toggle"
+                      },
+                      "label": "Preview Empty",
+                      "size": "sm",
+                      "type": "button",
+                      "variant": "ghost"
+                    },
+                    {
+                      "action": {
+                        "key": "page",
+                        "kind": "set",
+                        "value": "1"
+                      },
+                      "label": "Prev",
+                      "size": "sm",
+                      "type": "button",
+                      "variant": "outline"
+                    },
+                    {
+                      "content": "Page {{page}} of 6",
+                      "tone": "muted",
+                      "type": "text"
+                    },
+                    {
+                      "action": {
+                        "key": "page",
+                        "kind": "set",
+                        "value": "2"
+                      },
+                      "label": "Next",
+                      "size": "sm",
+                      "type": "button",
+                      "variant": "outline"
+                    }
+                  ],
+                  "type": "row"
+                }
+              ],
+              "justify": "between",
+              "type": "row"
+            },
+            {
+              "bind": "sessionQuery",
+              "className": "max-w-md",
+              "placeholder": "Filter sessions by title, repo, or model...",
+              "type": "search-input"
+            },
+            {
+              "children": [
+                {
+                  "action": {
+                    "key": "showEmptySessions",
+                    "kind": "set",
+                    "value": false
+                  },
+                  "label": "Show Sessions",
+                  "size": "sm",
+                  "type": "button",
+                  "variant": "outline"
+                }
+              ],
+              "description": "No imported sessions matched this page or filter. Run aiNho import to ingest recent transcripts.",
+              "size": "default",
+              "title": "No sessions on this page",
+              "type": "empty-state",
+              "when": {
+                "equals": true,
+                "key": "showEmptySessions"
+              }
+            },
+            {
+              "children": [
+                {
+                  "badge": {
+                    "label": "antigravity-cli",
+                    "variant": "info"
+                  },
+                  "children": [
+                    {
+                      "children": [
+                        {
+                          "label": "dev-workstation",
+                          "type": "badge",
+                          "variant": "outline"
+                        },
+                        {
+                          "label": "tstack-ui-kit",
+                          "type": "badge",
+                          "variant": "secondary"
+                        },
+                        {
+                          "label": "gemini-3-pro",
+                          "type": "badge",
+                          "variant": "outline"
+                        },
+                        {
+                          "content": "42 messages · 2027-01-01 03:27",
+                          "tone": "muted",
+                          "type": "text"
+                        }
+                      ],
+                      "type": "row"
+                    }
+                  ],
+                  "className": "transition-colors hover:ring-[color:var(--border-strong)]",
+                  "footer": [
+                    {
+                      "content": "832cd543 · live synced",
+                      "tone": "mono",
+                      "type": "text"
+                    },
+                    {
+                      "action": {
+                        "key": "route",
+                        "kind": "set",
+                        "value": "session"
+                      },
+                      "label": "Open Transcript →",
+                      "size": "sm",
+                      "type": "button",
+                      "variant": "outline"
+                    }
+                  ],
+                  "size": "sm",
+                  "title": "Upgrade shared UI kit with Projections primitives & Mockups Studio",
+                  "type": "card"
+                },
+                {
+                  "badge": {
+                    "label": "pi",
+                    "variant": "secondary"
+                  },
+                  "children": [
+                    {
+                      "children": [
+                        {
+                          "label": "dev-workstation",
+                          "type": "badge",
+                          "variant": "outline"
+                        },
+                        {
+                          "label": "aiNho",
+                          "type": "badge",
+                          "variant": "secondary"
+                        },
+                        {
+                          "label": "claude-sonnet-4",
+                          "type": "badge",
+                          "variant": "outline"
+                        },
+                        {
+                          "content": "28 messages · 2026-12-31 22:14",
+                          "tone": "muted",
+                          "type": "text"
+                        }
+                      ],
+                      "type": "row"
+                    }
+                  ],
+                  "className": "transition-colors hover:ring-[color:var(--border-strong)]",
+                  "footer": [
+                    {
+                      "content": "a3561ce9 · reflex sidecar",
+                      "tone": "mono",
+                      "type": "text"
+                    },
+                    {
+                      "action": {
+                        "key": "route",
+                        "kind": "set",
+                        "value": "session"
+                      },
+                      "label": "Open Transcript →",
+                      "size": "sm",
+                      "type": "button",
+                      "variant": "outline"
+                    }
+                  ],
+                  "size": "sm",
+                  "title": "Sync reflex_events across machines via v2/reflex-events.json sidecar",
+                  "type": "card"
+                }
+              ],
+              "gap": "sm",
+              "type": "stack",
+              "when": {
+                "equals": false,
+                "key": "showEmptySessions"
+              }
+            }
+          ],
+          "gap": "md",
+          "type": "stack",
+          "when": {
+            "equals": "sessions",
+            "key": "route"
+          }
+        },
+        {
+          "children": [
+            {
+              "children": [
+                {
+                  "children": [
+                    {
+                      "className": "text-xl font-semibold tracking-tight",
+                      "content": "Pulse & Lessons",
+                      "tone": "heading",
+                      "type": "text"
+                    },
+                    {
+                      "label": "Window: {{days}}d",
+                      "type": "badge",
+                      "variant": "secondary"
+                    }
+                  ],
+                  "type": "row"
+                },
+                {
+                  "bind": "days",
+                  "options": [
+                    {
+                      "label": "7d",
+                      "value": "7"
+                    },
+                    {
+                      "label": "30d",
+                      "value": "30"
+                    },
+                    {
+                      "label": "90d",
+                      "value": "90"
+                    }
+                  ],
+                  "type": "segmented-control"
+                }
+              ],
+              "justify": "between",
+              "type": "row"
+            },
+            {
+              "children": [
+                {
+                  "badge": {
+                    "label": "{{days}}d",
+                    "variant": "outline"
+                  },
+                  "children": [
+                    {
+                      "className": "text-2xl font-semibold tracking-tight tabular-nums",
+                      "content": "184",
+                      "type": "text"
+                    },
+                    {
+                      "content": "142 would inject",
+                      "tone": "muted",
+                      "type": "text"
+                    }
+                  ],
+                  "className": "gap-1.5 py-3",
+                  "size": "sm",
+                  "title": "Turn-0 Events",
+                  "type": "card"
+                },
+                {
+                  "badge": {
+                    "label": "77%",
+                    "variant": "success"
+                  },
+                  "children": [
+                    {
+                      "className": "text-2xl font-semibold tracking-tight tabular-nums",
+                      "content": "118",
+                      "type": "text"
+                    },
+                    {
+                      "content": "Actually injected",
+                      "tone": "muted",
+                      "type": "text"
+                    }
+                  ],
+                  "className": "gap-1.5 border-[color:var(--added-border)]/70 bg-[var(--added-muted)]/35 py-3",
+                  "size": "sm",
+                  "title": "AI Followed Hint",
+                  "type": "card"
+                },
+                {
+                  "badge": {
+                    "label": "88% helpful",
+                    "variant": "success"
+                  },
+                  "children": [
+                    {
+                      "added": 38,
+                      "className": "gap-3 text-2xl font-semibold tracking-tight",
+                      "removed": 5,
+                      "type": "delta-counters"
+                    },
+                    {
+                      "content": "Helpful / Noise verdict",
+                      "tone": "muted",
+                      "type": "text"
+                    }
+                  ],
+                  "className": "gap-1.5 py-3",
+                  "size": "sm",
+                  "title": "Your Verdict",
+                  "type": "card"
+                },
+                {
+                  "badge": {
+                    "label": "false neg",
+                    "variant": "warning"
+                  },
+                  "children": [
+                    {
+                      "className": "text-2xl font-semibold tracking-tight tabular-nums",
+                      "content": "7",
+                      "type": "text"
+                    },
+                    {
+                      "content": "4 muted · 19 synced .md",
+                      "tone": "muted",
+                      "type": "text"
+                    }
+                  ],
+                  "className": "gap-1.5 border-[color:var(--modified-border)]/70 bg-[var(--modified-muted)]/35 py-3",
+                  "size": "sm",
+                  "title": "Missed & Muted",
+                  "type": "card"
+                }
+              ],
+              "cols": 4,
+              "type": "grid"
+            },
+            {
+              "bind": "pulseTab",
+              "items": [
+                {
+                  "children": [
+                    {
+                      "content": "Real Turn-0 events joined with sessions — compare early corrections and tool errors per model.",
+                      "tone": "muted",
+                      "type": "text"
+                    },
+                    {
+                      "columns": [
+                        "Model",
+                        "Harness",
+                        "Injected",
+                        "Events",
+                        "Followed",
+                        "Clean",
+                        "Corr.",
+                        "Verdict (+/-)",
+                        "Avg ms"
+                      ],
+                      "rows": [
+                        [
+                          "gemini-3-pro",
+                          "agy",
+                          {
+                            "label": "yes",
+                            "type": "badge",
+                            "variant": "success"
+                          },
+                          "74",
+                          "67",
+                          "65",
+                          "4",
+                          {
+                            "added": 24,
+                            "removed": 2,
+                            "type": "delta-counters"
+                          },
+                          "118"
+                        ],
+                        [
+                          "gemini-3-pro",
+                          "agy",
+                          {
+                            "label": "no",
+                            "type": "badge",
+                            "variant": "secondary"
+                          },
+                          "31",
+                          "0",
+                          "22",
+                          "9",
+                          "—",
+                          "94"
+                        ],
+                        [
+                          "claude-sonnet-4",
+                          "pi",
+                          {
+                            "label": "yes",
+                            "type": "badge",
+                            "variant": "success"
+                          },
+                          "52",
+                          "46",
+                          "45",
+                          "3",
+                          {
+                            "added": 14,
+                            "removed": 3,
+                            "type": "delta-counters"
+                          },
+                          "132"
+                        ],
+                        [
+                          "claude-sonnet-4",
+                          "pi",
+                          {
+                            "label": "no",
+                            "type": "badge",
+                            "variant": "secondary"
+                          },
+                          "27",
+                          "0",
+                          "20",
+                          "7",
+                          "—",
+                          "101"
+                        ]
+                      ],
+                      "type": "table"
+                    }
+                  ],
+                  "label": "Scoreboard (4)",
+                  "value": "scoreboard"
+                },
+                {
+                  "children": [
+                    {
+                      "children": [
+                        {
+                          "content": "Recurring {{days}}-day memory hits. Promote clean hits (>= 3x) to durable .md lessons.",
+                          "tone": "muted",
+                          "type": "text"
+                        },
+                        {
+                          "action": {
+                            "key": "copiedPromote",
+                            "kind": "toggle"
+                          },
+                          "className": "border-dashed font-mono text-xs",
+                          "label": "Copy Promote Prompt",
+                          "size": "sm",
+                          "type": "button",
+                          "variant": "outline",
+                          "when": {
+                            "equals": false,
+                            "key": "copiedPromote"
+                          }
+                        },
+                        {
+                          "action": {
+                            "key": "copiedPromote",
+                            "kind": "toggle"
+                          },
+                          "className": "border-[color:var(--added-border)] bg-[var(--added-muted)] text-[color:var(--added)] font-mono text-xs",
+                          "label": "Copied!",
+                          "size": "sm",
+                          "type": "button",
+                          "variant": "outline",
+                          "when": {
+                            "equals": true,
+                            "key": "copiedPromote"
+                          }
+                        }
+                      ],
+                      "justify": "between",
+                      "type": "row"
+                    },
+                    {
+                      "columns": [
+                        "Action",
+                        "Hit Key",
+                        "Recalled",
+                        "Followed",
+                        "Clean / Corr.",
+                        "Verdict (+/-)",
+                        "Snippet"
+                      ],
+                      "rows": [
+                        [
+                          {
+                            "label": "promote",
+                            "type": "badge",
+                            "variant": "success"
+                          },
+                          "lesson:ui-dumb-primitives",
+                          "9 (8 inj)",
+                          "8",
+                          "8 / 0",
+                          {
+                            "added": 5,
+                            "type": "delta-counters"
+                          },
+                          "Keep UI kit primitives dumb with className override"
+                        ],
+                        [
+                          {
+                            "label": "observe",
+                            "type": "badge",
+                            "variant": "secondary"
+                          },
+                          "session:832cd543#t4",
+                          "4 (3 inj)",
+                          "3",
+                          "3 / 1",
+                          {
+                            "added": 2,
+                            "type": "delta-counters"
+                          },
+                          "Use FloatingPortal for popovers inside overflow-hidden"
+                        ],
+                        [
+                          {
+                            "label": "review_noise",
+                            "type": "badge",
+                            "variant": "destructive"
+                          },
+                          "session:a91c0042#t1",
+                          "5 (4 inj)",
+                          "0",
+                          "1 / 3",
+                          {
+                            "removed": 4,
+                            "type": "delta-counters"
+                          },
+                          "Generic yarn cache warning unrelated to pnpm repos"
+                        ]
+                      ],
+                      "type": "table"
+                    }
+                  ],
+                  "label": "Promote & Noise (3)",
+                  "value": "queue"
+                },
+                {
+                  "children": [
+                    {
+                      "children": [
+                        {
+                          "content": "Source of truth is git markdown (auto-synced into DuckDB on aiNho import).",
+                          "tone": "muted",
+                          "type": "text"
+                        },
+                        {
+                          "bind": "collection",
+                          "options": [
+                            {
+                              "label": "all",
+                              "value": "all"
+                            },
+                            {
+                              "label": "engineering-lessons",
+                              "value": "engineering-lessons"
+                            },
+                            {
+                              "label": "ai-engineering",
+                              "value": "ai-engineering"
+                            }
+                          ],
+                          "type": "segmented-control"
+                        }
+                      ],
+                      "justify": "between",
+                      "type": "row"
+                    },
+                    {
+                      "defaultOpen": ["l1"],
+                      "items": [
+                        {
+                          "children": [
+                            {
+                              "className": "rounded-md border border-border bg-[var(--surface-inset)] p-3 font-mono text-xs",
+                              "content": "# Keep Primitives Dumb & Composable\nExpose className on every part via tailwind-merge. Domain widgets belong in the consumer app.",
+                              "type": "text"
+                            }
+                          ],
+                          "label": "Keep Primitives Dumb · engineering-lessons · sha:9f41c8a",
+                          "value": "l1"
+                        },
+                        {
+                          "children": [
+                            {
+                              "className": "rounded-md border border-border bg-[var(--surface-inset)] p-3 font-mono text-xs",
+                              "content": "# Portal All Floating Overlays\nDropdown, Popover, and Tooltip must render through FloatingPortal so overflow-hidden cards never clip them.",
+                              "type": "text"
+                            }
+                          ],
+                          "label": "Portal Floating Overlays · engineering-lessons · sha:2b73e19",
+                          "value": "l2"
+                        }
+                      ],
+                      "mode": "multiple",
+                      "type": "accordion"
+                    }
+                  ],
+                  "label": "Lessons (2)",
+                  "value": "lessons"
+                },
+                {
+                  "children": [
+                    {
+                      "children": [
+                        {
+                          "content": "Click Inspect to open the upgraded scrollable Event Detail Dialog.",
+                          "tone": "muted",
+                          "type": "text"
+                        },
+                        {
+                          "action": {
+                            "key": "eventModalOpen",
+                            "kind": "set",
+                            "value": true
+                          },
+                          "label": "Inspect Full Turn-0 Event",
+                          "size": "sm",
+                          "type": "button",
+                          "variant": "outline"
+                        }
+                      ],
+                      "justify": "between",
+                      "type": "row"
+                    },
+                    {
+                      "columns": ["Time", "Harness", "Repo", "Score", "Status", "Verdict", "Prompt Preview"],
+                      "rows": [
+                        [
+                          "03:20",
+                          "agy",
+                          "my-home",
+                          "0.892",
+                          {
+                            "children": [
+                              {
+                                "label": "injected",
+                                "type": "badge",
+                                "variant": "success"
+                              },
+                              {
+                                "label": "used",
+                                "type": "badge",
+                                "variant": "success"
+                              }
+                            ],
+                            "gap": "sm",
+                            "type": "row"
+                          },
+                          {
+                            "children": [
+                              {
+                                "label": "helpful",
+                                "type": "badge",
+                                "variant": "success",
+                                "when": {
+                                  "equals": "helpful",
+                                  "key": "verdict"
+                                }
+                              },
+                              {
+                                "label": "noise",
+                                "type": "badge",
+                                "variant": "destructive",
+                                "when": {
+                                  "equals": "noise",
+                                  "key": "verdict"
+                                }
+                              }
+                            ],
+                            "gap": "sm",
+                            "type": "row"
+                          },
+                          "migrate the ainho viewer - check primitives"
+                        ],
+                        [
+                          "02:41",
+                          "agy",
+                          "tstack-ui-kit",
+                          "0.841",
+                          {
+                            "children": [
+                              {
+                                "label": "injected",
+                                "type": "badge",
+                                "variant": "success"
+                              },
+                              {
+                                "label": "used",
+                                "type": "badge",
+                                "variant": "success"
+                              }
+                            ],
+                            "gap": "sm",
+                            "type": "row"
+                          },
+                          {
+                            "label": "helpful",
+                            "type": "badge",
+                            "variant": "success"
+                          },
+                          "projection graph orthogonal arrow routing"
+                        ],
+                        [
+                          "01:15",
+                          "pi",
+                          "aiNho",
+                          "0.612",
+                          {
+                            "label": "observe",
+                            "type": "badge",
+                            "variant": "warning"
+                          },
+                          "—",
+                          "sync reflex_events sidecar across machines"
+                        ]
+                      ],
+                      "type": "table"
+                    }
+                  ],
+                  "label": "Recent Events (3)",
+                  "value": "events"
+                },
+                {
+                  "children": [
+                    {
+                      "children": [
+                        {
+                          "action": {
+                            "key": "days",
+                            "kind": "set",
+                            "value": "90"
+                          },
+                          "label": "Expand window to 90d",
+                          "size": "sm",
+                          "type": "button",
+                          "variant": "outline"
+                        }
+                      ],
+                      "description": "Silent sessions in the last {{days}} days had no memory-miss cues. Switch the time window or run aiNho import.",
+                      "size": "default",
+                      "title": "No missed-memory sessions detected",
+                      "type": "empty-state"
+                    }
+                  ],
+                  "label": "Missed (0)",
+                  "value": "missed"
+                }
+              ],
+              "type": "tabs",
+              "variant": "line"
+            },
+            {
+              "children": [
+                {
+                  "children": [
+                    {
+                      "label": "injected",
+                      "type": "badge",
+                      "variant": "success"
+                    },
+                    {
+                      "label": "used",
+                      "type": "badge",
+                      "variant": "success"
+                    },
+                    {
+                      "label": "agy · my-home · score 0.892",
+                      "type": "badge",
+                      "variant": "outline"
+                    },
+                    {
+                      "action": {
+                        "key": "verdict",
+                        "kind": "set",
+                        "value": "helpful"
+                      },
+                      "className": "border-[color:var(--added-border)] text-[color:var(--added)]",
+                      "label": "Helpful",
+                      "size": "sm",
+                      "type": "button",
+                      "variant": "outline"
+                    },
+                    {
+                      "action": {
+                        "key": "verdict",
+                        "kind": "set",
+                        "value": "noise"
+                      },
+                      "className": "border-[color:var(--removed-border)] text-[color:var(--removed)]",
+                      "label": "Noise",
+                      "size": "sm",
+                      "type": "button",
+                      "variant": "outline"
+                    },
+                    {
+                      "label": "Verdict: helpful",
+                      "type": "badge",
+                      "variant": "success",
+                      "when": {
+                        "equals": "helpful",
+                        "key": "verdict"
+                      }
+                    },
+                    {
+                      "label": "Verdict: noise",
+                      "type": "badge",
+                      "variant": "destructive",
+                      "when": {
+                        "equals": "noise",
+                        "key": "verdict"
+                      }
+                    }
+                  ],
+                  "justify": "between",
+                  "type": "row"
+                },
+                {
+                  "children": [
+                    {
+                      "className": "rounded-md border border-border bg-[var(--surface-inset)] p-3 font-mono text-xs text-foreground",
+                      "content": "migrate the ainho viewer - check what primitives we need before migrating",
+                      "type": "text"
+                    }
+                  ],
+                  "size": "sm",
+                  "title": "Full Turn-0 Prompt",
+                  "type": "card"
+                },
+                {
+                  "badge": {
+                    "label": "score 0.8924",
+                    "variant": "secondary"
+                  },
+                  "children": [
+                    {
+                      "className": "rounded-md border border-border bg-[var(--surface-inset)] p-3 font-mono text-xs text-foreground",
+                      "content": "docs/engineering-lessons/04-ui-primitives.md — Keep shared primitives dumb and className-customizable.",
+                      "type": "text"
+                    }
+                  ],
+                  "size": "sm",
+                  "title": "#1 engineering-lessons:04-ui-primitives.md",
+                  "type": "card"
+                }
+              ],
+              "confirmAction": {
+                "kind": "batch",
+                "steps": [
+                  {
+                    "key": "eventModalOpen",
+                    "kind": "set",
+                    "value": false
+                  },
+                  {
+                    "key": "route",
+                    "kind": "set",
+                    "value": "session"
+                  }
+                ]
+              },
+              "confirmLabel": "Open Session Transcript",
+              "description": "2027-01-01 03:20 · agy · my-home · gemini-3-pro",
+              "openBind": "eventModalOpen",
+              "size": "xl",
+              "title": "Turn-0 Prompt & Recalled Hints",
+              "type": "dialog"
+            }
+          ],
+          "gap": "md",
+          "type": "stack",
+          "when": {
+            "equals": "pulse",
+            "key": "route"
+          }
+        },
+        {
+          "children": [
+            {
+              "children": [
+                {
+                  "action": {
+                    "key": "route",
+                    "kind": "set",
+                    "value": "sessions"
+                  },
+                  "label": "← Back to Sessions",
+                  "size": "sm",
+                  "type": "button",
+                  "variant": "outline"
+                },
+                {
+                  "label": "42 turns",
+                  "type": "badge",
+                  "variant": "secondary"
+                }
+              ],
+              "justify": "between",
+              "type": "row"
+            },
+            {
+              "badge": {
+                "label": "antigravity-cli",
+                "variant": "info"
+              },
+              "children": [
+                {
+                  "children": [
+                    {
+                      "content": "Machine: dev-workstation",
+                      "tone": "muted",
+                      "type": "text"
+                    },
+                    {
+                      "content": "Project: tstack-ui-kit",
+                      "tone": "muted",
+                      "type": "text"
+                    },
+                    {
+                      "content": "Model: gemini-3-pro",
+                      "tone": "mono",
+                      "type": "text"
+                    },
+                    {
+                      "content": "Started: 2027-01-01 01:12",
+                      "tone": "muted",
+                      "type": "text"
+                    }
+                  ],
+                  "cols": 4,
+                  "type": "grid"
+                }
+              ],
+              "size": "sm",
+              "title": "Upgrade shared UI kit with Projections primitives & Mockups Studio",
+              "type": "card"
+            },
+            {
+              "children": [
+                {
+                  "badge": {
+                    "label": "user · turn 1",
+                    "variant": "info"
+                  },
+                  "children": [
+                    {
+                      "content": "Our ui-kit should stay dumb and expose className so external repos can customize every primitive.",
+                      "type": "text"
+                    }
+                  ],
+                  "className": "ml-auto w-full max-w-[85%] bg-[var(--lens-muted)] ring-[color:var(--lens)]/35",
+                  "size": "sm",
+                  "type": "card"
+                },
+                {
+                  "badge": {
+                    "label": "assistant · turn 2",
+                    "variant": "secondary"
+                  },
+                  "children": [
+                    {
+                      "content": "Agreed — adopted EmptyState as a dumb layout primitive, upgraded Dialog with scrollable body & size, and enabled className on every JSON mockup node.",
+                      "type": "text"
+                    },
+                    {
+                      "defaultOpen": ["tc1"],
+                      "items": [
+                        {
+                          "children": [
+                            {
+                              "className": "rounded-md border border-border bg-[var(--surface-inset)] p-2.5 font-mono text-xs",
+                              "content": "pnpm check\nlint: PASS · types: PASS · seams: PASS · api: PASS · tests: PASS",
+                              "type": "text"
+                            }
+                          ],
+                          "label": "run_command · pnpm check · complete",
+                          "value": "tc1"
+                        }
+                      ],
+                      "mode": "multiple",
+                      "type": "accordion"
+                    }
+                  ],
+                  "className": "mr-auto w-full max-w-[85%]",
+                  "size": "sm",
+                  "type": "card"
+                }
+              ],
+              "className": "rounded-xl border border-border bg-[var(--surface-subtle)]/50 p-4",
+              "gap": "md",
+              "type": "stack"
+            }
+          ],
+          "gap": "md",
+          "type": "stack",
+          "when": {
+            "equals": "session",
+            "key": "route"
+          }
+        }
+      ],
+      "gap": "md",
+      "type": "stack"
+    },
+    "schemaVersion": "1.0",
+    "state": {
+      "collection": "all",
+      "copiedPromote": false,
+      "days": "30",
+      "eventModalOpen": false,
+      "page": "1",
+      "pulseTab": "scoreboard",
+      "route": "pulse",
+      "sessionQuery": "",
+      "showEmptySessions": false,
+      "storeBusy": false,
+      "verdict": "helpful"
+    }
+  },
+  "history": []
+}

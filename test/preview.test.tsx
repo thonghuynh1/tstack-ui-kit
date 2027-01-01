@@ -62,7 +62,8 @@ function driveThemeToggle(
 function driveMockupStudioSwitch(container: HTMLElement): readonly [boolean, boolean] {
   clickElement(findByText(container, "button", "Mockups Studio"));
   const hasInitial = container.textContent.includes("Order #418 — Shared UI Workbench");
-  clickElement(findByText(container, "button", "Fabric — Surface Directory"));
+  clickElement(queryRequiredElement(container, '[data-slot="dropdown-trigger"]'));
+  clickElement(findByText(document.body, '[data-slot="dropdown-item"]', "Fabric — Surface Directory"));
   const hasSwitched = container.textContent.includes("Waiter Board (/)");
   return [hasInitial, hasSwitched];
 }

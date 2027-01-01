@@ -1,0 +1,111 @@
+{
+  "current": {
+    "meta": {
+      "app": "fabric",
+      "description": "Versioned JSON prototype: quick-create form for launching a new Fabric surface.",
+      "slug": "fabric-quick-launch",
+      "status": "draft",
+      "tags": ["fabric", "deploy", "form"],
+      "title": "Fabric Quick Launch (Dynamic JSON)"
+    },
+    "revision": {
+      "author": "agent",
+      "note": "Initial draft with mount path preview",
+      "number": 1,
+      "updatedAt": "2026-12-31T00:00:00.000Z"
+    },
+    "root": {
+      "badge": {
+        "label": "json v1.0",
+        "variant": "secondary"
+      },
+      "children": [
+        {
+          "children": [
+            {
+              "bind": "surfaceName",
+              "label": "Surface Name",
+              "placeholder": "e.g. billing-console",
+              "type": "input"
+            },
+            {
+              "bind": "env",
+              "label": "Target Environment",
+              "options": [
+                {
+                  "label": "Local Dev",
+                  "value": "local"
+                },
+                {
+                  "label": "Preview Worker",
+                  "value": "preview"
+                },
+                {
+                  "label": "Production Fabric",
+                  "value": "prod"
+                }
+              ],
+              "type": "select"
+            }
+          ],
+          "cols": 2,
+          "type": "grid"
+        },
+        {
+          "type": "divider"
+        },
+        {
+          "children": [
+            {
+              "content": "Mount path: /{{surfaceName}} ({{env}})",
+              "tone": "mono",
+              "type": "text"
+            },
+            {
+              "label": "Deployed to {{env}}",
+              "type": "badge",
+              "variant": "success",
+              "when": {
+                "equals": true,
+                "key": "launched"
+              }
+            }
+          ],
+          "justify": "between",
+          "type": "row"
+        }
+      ],
+      "description": "Try editing the Surface Name or JSON spec to see live reactive updates.",
+      "footer": [
+        {
+          "action": {
+            "kind": "reset"
+          },
+          "label": "Reset",
+          "size": "sm",
+          "type": "button",
+          "variant": "ghost"
+        },
+        {
+          "action": {
+            "key": "launched",
+            "kind": "toggle"
+          },
+          "label": "Toggle Deployed State",
+          "size": "sm",
+          "type": "button",
+          "variant": "default"
+        }
+      ],
+      "title": "Launch Dynamic Fabric Surface",
+      "type": "card"
+    },
+    "schemaVersion": "1.0",
+    "state": {
+      "env": "preview",
+      "launched": false,
+      "surfaceName": "design-review"
+    }
+  },
+  "history": []
+}

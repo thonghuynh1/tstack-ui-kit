@@ -10,6 +10,7 @@ import {
   Dialog,
   Input,
   MultiSelect,
+  SearchInput,
   Select,
   Textarea,
 } from "../index.ts";
@@ -28,6 +29,7 @@ const BADGE_VARIANTS: readonly BadgeVariant[] = [
   "success",
   "warning",
   "info",
+  "moved",
 ];
 
 const TARGET_OPTIONS: readonly SelectItemOption[] = [
@@ -139,14 +141,37 @@ function CardsSection(): JSX.Element {
   );
 }
 
+function SearchInputField({
+  onValueChange,
+  value,
+}: {
+  readonly onValueChange: (next: string) => void;
+  readonly value: string;
+}): JSX.Element {
+  return (
+    <label className="flex flex-col gap-1.5 text-sm font-medium text-foreground">
+      <span>Search Input</span>
+      <SearchInput
+        aria-label="Search Input"
+        onValueChange={onValueChange}
+        placeholder="Filter components or mockups..."
+        value={value}
+      />
+    </label>
+  );
+}
+
 function InputsSection(): JSX.Element {
   const [title, setTitle] = useState("Order #402");
+  const [query, setQuery] = useState("projections");
   const [notes, setNotes] = useState("Verify light and dark contrast tokens.");
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Input &amp; Textarea</CardTitle>
-        <CardDescription>Editable and disabled form text controls with shared ring and border tokens.</CardDescription>
+        <CardTitle>Input, SearchInput &amp; Textarea</CardTitle>
+        <CardDescription>
+          Editable, searchable, and disabled form text controls with shared ring and border tokens.
+        </CardDescription>
       </CardHeader>
       <CardContent className="grid gap-4 md:grid-cols-2">
         <label className="flex flex-col gap-1.5 text-sm font-medium text-foreground">
@@ -160,6 +185,7 @@ function InputsSection(): JSX.Element {
             value={title}
           />
         </label>
+        <SearchInputField onValueChange={setQuery} value={query} />
         <label className="flex flex-col gap-1.5 text-sm font-medium text-foreground">
           <span>Disabled Input</span>
           <Input aria-label="Disabled Input" disabled readOnly value="Read-only locked field" />

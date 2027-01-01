@@ -61,6 +61,12 @@
         "max": 5
       }
     ],
+    "max-lines": [
+      "error",
+      {
+        "max": 1000
+      }
+    ],
     "func-style": ["error", "declaration"],
     "one-var": ["error", "never"],
     "no-duplicate-imports": [
@@ -136,7 +142,8 @@
         "import/no-nodejs-modules": "off",
         "no-console": "off",
         "node/no-sync": "off",
-        "node/no-top-level-await": "off"
+        "node/no-top-level-await": "off",
+        "typescript/prefer-readonly-parameter-types": "off"
       }
     },
     {
