@@ -1,6 +1,6 @@
 {
   "name": "tstack-ui-kit",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "description": "Shared UI kit for tstack apps with Projections Tailwind v4 theme and @ui-sdk/react primitives",
   "files": [
     "dist"
