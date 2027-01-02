@@ -191,8 +191,16 @@ function parseRemoteEnvelope(json: unknown): MockupRecord | null {
   return null;
 }
 
+function mockupsApiBase(): string {
+  const { pathname } = globalThis.location;
+  if (pathname === "/ui-kit" || pathname.startsWith("/ui-kit/")) {
+    return "/ui-kit/api/mockups";
+  }
+  return "./api/mockups";
+}
+
 async function fetchSingleFabricRecord(slug: string): Promise<MockupRecord | null> {
-  const res = await fetch(`./api/mockups/${encodeURIComponent(slug)}`);
+  const res = await fetch(`${mockupsApiBase()}/${encodeURIComponent(slug)}`);
   if (!res.ok) {
     return null;
   }
@@ -200,7 +208,7 @@ async function fetchSingleFabricRecord(slug: string): Promise<MockupRecord | nul
 }
 
 async function fetchSlugsFromFabric(): Promise<readonly string[] | null> {
-  const res = await fetch("./api/mockups");
+  const res = await fetch(mockupsApiBase());
   if (!res.ok) {
     return null;
   }
@@ -227,7 +235,7 @@ async function pullFabricMockups(): Promise<readonly MockupRecord[] | null> {
 async function pushFabricMockup(record: MockupRecord): Promise<boolean> {
   const { current: spec, history } = record;
   try {
-    const res = await fetch(`./api/mockups/${encodeURIComponent(spec.meta.slug)}`, {
+    const res = await fetch(`${mockupsApiBase()}/${encodeURIComponent(spec.meta.slug)}`, {
       body: JSON.stringify({
         app: spec.meta.app,
         body: spec,

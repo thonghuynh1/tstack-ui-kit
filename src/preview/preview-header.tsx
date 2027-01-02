@@ -19,6 +19,7 @@ import {
   useTheme,
 } from "../index.ts";
 import type { JSX } from "react";
+import { useEffect } from "react";
 import { useFabricApps } from "./fabric-apps.ts";
 
 const EMPTY = 0;
@@ -26,6 +27,45 @@ const EMPTY = 0;
 interface PreviewHeaderProps {
   readonly activeLabel: string;
   readonly onSelectOverview: () => void;
+}
+
+function isEmbeddedFrame(): boolean {
+  return "window" in globalThis && globalThis.self !== globalThis.top;
+}
+
+function crumbTrailFor(activeLabel: string): readonly string[] {
+  if (activeLabel === "Overview") {
+    return [];
+  }
+  return [activeLabel];
+}
+
+function isCrumbResetData(payload: unknown): boolean {
+  return typeof payload === "object" && payload !== null && "type" in payload && payload.type === "fabric:crumb-reset";
+}
+
+function useEmbeddedCrumbBridge(activeLabel: string, onSelectOverview: () => void): void {
+  useEffect((): void => {
+    if (!isEmbeddedFrame()) {
+      return;
+    }
+    globalThis.parent.postMessage(
+      { trail: crumbTrailFor(activeLabel), type: "fabric:crumb" },
+      globalThis.location.origin,
+    );
+  }, [activeLabel]);
+
+  useEffect((): (() => void) => {
+    function onHostPost(postEvt: MessageEvent<unknown>): void {
+      if (postEvt.origin === globalThis.location.origin && isCrumbResetData(postEvt.data)) {
+        onSelectOverview();
+      }
+    }
+    globalThis.addEventListener("message", onHostPost);
+    return (): void => {
+      globalThis.removeEventListener("message", onHostPost);
+    };
+  }, [onSelectOverview]);
 }
 
 function VisibilityBadge({ visibility }: { readonly visibility: string }): JSX.Element | null {
@@ -83,9 +123,15 @@ function FabricRootCrumb({ hasFabric }: { readonly hasFabric: boolean }): JSX.El
   );
 }
 
-function PreviewHeader({ activeLabel, onSelectOverview }: PreviewHeaderProps): JSX.Element {
+function PreviewHeader({ activeLabel, onSelectOverview }: PreviewHeaderProps): JSX.Element | null {
   const { resolvedMode, theme } = useTheme();
   const fabricApps = useFabricApps();
+  useEmbeddedCrumbBridge(activeLabel, onSelectOverview);
+
+  if (isEmbeddedFrame()) {
+    return null;
+  }
+
   const hasFabric = fabricApps.length > EMPTY;
   return (
     <TopNav>

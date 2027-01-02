@@ -32,6 +32,7 @@
     "test:watch": "vitest",
     "dev": "vite",
     "preview:build": "vite build --outDir dist-preview",
+    "fabric:publish": "pnpm run preview:build && node scripts/fabric-publish.ts",
     "release": "node scripts/release.ts"
   },
   "dependencies": {

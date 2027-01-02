@@ -12,3 +12,4 @@ Every mockup lives as **one `.json` file** under `src/preview/mockups/specs/<slu
    - `PUT ./api/mockups/:slug` -> persists `{ app, body, current, history, revision, status, title }`
    - `DELETE ./api/mockups/:slug` -> removes the mockup
 4. **Transfer to real production code:** Click **Copy React TSX** to generate ready-to-paste `tstack-ui-kit` JSX with `useState` hooks and all `className` overrides preserved, or use **Export .json** / **Import .json** to share specs anywhere.
+5. **Hot-swap live on local Fabric:** Run `pnpm run fabric:publish` to rebuild `dist-preview` and hot-swap `/ui-kit` (UI + Mockups API) on `http://127.0.0.1:8790` (supports `--url <base>` and `--oidc`).
