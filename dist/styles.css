@@ -1,0 +1,148 @@
+@layer ui-sdk;
+@import "tailwindcss";
+@source "./";
+@custom-variant dark (&:where(.dark, .dark *, [data-theme="dark"], [data-theme="dark"] *));
+
+:root {
+  --canvas: #efeee9;
+  --rail: #f9f8f5;
+  --surface: #fdfcfa;
+  --surface-subtle: #f4f3ee;
+  --surface-canvas: #efeee9;
+  --surface-raised: #fdfcfa;
+  --surface-header: #e6e5df;
+  --surface-inset: #f1f0eb;
+  --pill-active: #eceae3;
+  --border: #dfddd6;
+  --border-strong: #c5c2b9;
+  --divider: #83827d;
+  --ink: #1f1e1c;
+  --ink-2: #57554f;
+  --ink-3: #848178;
+  --edge-muted: #939086;
+  --lens: #2b7a9b;
+  --lens-foreground: #fdfcfa;
+  --lens-muted: #e8f3f8;
+  --green: #15803d;
+  --green-bg: #e0f7e4;
+  --green-strip: #d4f2da;
+  --green-border: #2b9551;
+  --amber: #b07415;
+  --amber-bg: #ffecd8;
+  --amber-strip: #fce1c2;
+  --amber-border: #c5841d;
+  --blue: #1d4ed8;
+  --blue-bg: #eff6ff;
+  --blue-border: #3b82f6;
+  --red: #b91c1c;
+  --red-bg: #ffe8e4;
+  --red-border: #dc4b47;
+  --moved: #6d28d9;
+  --moved-bg: #f1ecff;
+  --moved-border: #8a64d4;
+  --added: var(--green);
+  --added-muted: var(--green-bg);
+  --added-border: var(--green-border);
+  --removed: var(--red);
+  --removed-muted: var(--red-bg);
+  --removed-border: var(--red-border);
+  --modified: var(--amber);
+  --modified-muted: var(--amber-bg);
+  --modified-border: var(--amber-border);
+  --moved-muted: var(--moved-bg);
+  --bevel: inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  --shadow-card: 0 1px 2px rgba(28, 27, 24, 0.04);
+  --shadow-float: 0 1px 2px rgba(28, 27, 24, 0.06), 0 8px 24px -6px rgba(28, 27, 24, 0.14);
+  --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, Helvetica, Arial, sans-serif;
+  --font-mono: ui-monospace, "Cascadia Mono", SFMono-Regular, Menlo, Consolas, monospace;
+  --radius: 0.625rem;
+}
+
+[data-theme="dark"],
+.dark {
+  --canvas: #181816;
+  --rail: #19191b;
+  --surface: #202124;
+  --surface-subtle: #1c1d1f;
+  --surface-canvas: #0f1012;
+  --surface-raised: #1c1d20;
+  --surface-header: #26272b;
+  --surface-inset: #131416;
+  --pill-active: #2c2d31;
+  --border: #313236;
+  --border-strong: #494a50;
+  --divider: #727378;
+  --ink: #f3f2ed;
+  --ink-2: #b9b7b0;
+  --ink-3: #8a8882;
+  --edge-muted: #7c786f;
+  --lens: #67b7d6;
+  --lens-foreground: #14171a;
+  --lens-muted: #1b2f3a;
+  --green: #4ade80;
+  --green-bg: #172e1e;
+  --green-strip: #1d3b26;
+  --green-border: #3a9d58;
+  --amber: #fbbf24;
+  --amber-bg: #312512;
+  --amber-strip: #3e2e16;
+  --amber-border: #b8862a;
+  --blue: #60a5fa;
+  --blue-bg: #172338;
+  --blue-border: #3b82f6;
+  --red: #f87171;
+  --red-bg: #331919;
+  --red-border: #cf514c;
+  --moved: #c4b5fd;
+  --moved-bg: #271f3b;
+  --moved-border: #8a72d0;
+  --added: var(--green);
+  --added-muted: var(--green-bg);
+  --added-border: var(--green-border);
+  --removed: var(--red);
+  --removed-muted: var(--red-bg);
+  --removed-border: var(--red-border);
+  --modified: var(--amber);
+  --modified-muted: var(--amber-bg);
+  --modified-border: var(--amber-border);
+  --moved-muted: var(--moved-bg);
+  --bevel: inset 0 1px 0 rgba(255, 255, 255, 0.07);
+  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.25);
+  --shadow-float: 0 1px 2px rgba(0, 0, 0, 0.4), 0 10px 28px -6px rgba(0, 0, 0, 0.55);
+}
+
+@theme inline {
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  --color-background: var(--rail);
+  --color-foreground: var(--ink);
+  --color-card: var(--surface);
+  --color-card-foreground: var(--ink);
+  --color-popover: var(--surface-raised);
+  --color-popover-foreground: var(--ink);
+  --color-primary: var(--ink);
+  --color-primary-foreground: var(--surface);
+  --color-secondary: var(--pill-active);
+  --color-secondary-foreground: var(--ink);
+  --color-muted: var(--surface-subtle);
+  --color-muted-foreground: var(--ink-2);
+  --color-accent: var(--pill-active);
+  --color-accent-foreground: var(--ink);
+  --color-destructive: var(--red);
+  --color-border: var(--border);
+  --color-input: var(--border-strong);
+  --color-ring: var(--lens);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+
+  body {
+    @apply bg-background text-foreground;
+    font-family: var(--font-sans);
+  }
+}
