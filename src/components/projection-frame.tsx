@@ -14,11 +14,19 @@ interface ProjectionEntityProps extends ComponentProps<"div"> {
 }
 
 const ENTITY_BORDER_CLASSES: Readonly<Record<ProjectionEntityStatus, string>> = {
-  added: "border-[color:var(--added-border)]",
-  modified: "border-[color:var(--modified-border)]",
-  moved: "border-[color:var(--moved-border)]",
-  neutral: "border-border",
-  removed: "border-dashed border-[color:var(--removed-border)]",
+  added: "border-[1.5px] border-[color:var(--added-border)] bg-[var(--added-muted)]/35",
+  modified: "border-[1.5px] border-[color:var(--modified-border)] bg-[var(--modified-muted)]/25",
+  moved: "border-[1.5px] border-[color:var(--moved-border)] bg-[var(--moved-muted)]/35",
+  neutral: "border-[1.5px] border-[color:var(--border-strong)] bg-[var(--surface-raised)]",
+  removed: "border-2 border-[color:var(--removed-border)] bg-[var(--removed-muted)]",
+};
+
+const ENTITY_HEADER_CLASSES: Readonly<Record<ProjectionEntityStatus, string>> = {
+  added: "border-b-[1.5px] border-[color:var(--added-border)]/45 bg-[var(--added-border)]/15",
+  modified: "border-b-[1.5px] border-[color:var(--modified-border)]/45 bg-[var(--modified-border)]/14",
+  moved: "border-b-[1.5px] border-[color:var(--moved-border)]/45 bg-[var(--moved-border)]/15",
+  neutral: "border-b border-[color:var(--border-strong)]/75 bg-[var(--surface-header)]/70",
+  removed: "border-b-2 border-[color:var(--removed-border)]/60 bg-[var(--removed-border)]/20",
 };
 
 const ENTITY_FOOTER_CLASSES: Readonly<Record<ProjectionEntityStatus, string>> = {
@@ -116,7 +124,7 @@ function ProjectionEntity({
   return (
     <div
       className={cn(
-        "flex flex-col overflow-hidden rounded-lg border bg-[var(--surface-raised)] shadow-[var(--shadow-card)]",
+        "flex flex-col overflow-hidden rounded-lg border shadow-[var(--shadow-card)]",
         ENTITY_BORDER_CLASSES[status],
         className,
       )}
@@ -124,9 +132,9 @@ function ProjectionEntity({
       data-status={status}
       {...props}
     >
-      <div className="flex items-center justify-between gap-2 border-b border-border/70 bg-[var(--surface-header)]/55 px-3 py-2">
+      <div className={cn("flex items-center justify-between gap-2 px-3 py-2", ENTITY_HEADER_CLASSES[status])}>
         <div className="flex min-w-0 flex-wrap items-baseline gap-2">
-          <span className="truncate text-xs font-semibold text-foreground">{title}</span>
+          <span className="truncate text-xs font-bold text-foreground">{title}</span>
           <EntitySubtitle subtitle={subtitle ?? null} />
         </div>
         {headerAction}

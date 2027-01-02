@@ -1,6 +1,8 @@
 import {
   DEPTH_STEP,
+  ZERO,
   isRecord,
+  parseAction,
   parseCols,
   pickFrom,
   readBaseFields,
@@ -8,11 +10,125 @@ import {
   readRequiredString,
   setOptional,
 } from "./json-parser-helpers.ts";
-import type { GraphNodeItem, GridCols, MockupNode, ProjectionGraphNode, TableNode } from "./json-types.ts";
+import type {
+  GraphChangeKind,
+  GraphDiffCodeLine,
+  GraphDiffLineKind,
+  GraphNodeChangeLine,
+  GraphNodeDiffPopover,
+  GraphNodeItem,
+  GridCols,
+  MockupAction,
+  MockupNode,
+  ProjectionGraphNode,
+  TableNode,
+} from "./json-types.ts";
 import type { ProjectionEdgeSpec, ProjectionEdgeStatus } from "../../index.ts";
 import type { JsonRecord } from "./json-parser-helpers.ts";
 
 const EDGE_STATUSES: readonly ProjectionEdgeStatus[] = ["neutral", "added", "removed", "modified", "moved"];
+const CHANGE_KINDS: readonly GraphChangeKind[] = ["added", "removed", "modified", "neutral"];
+const DIFF_LINE_KINDS: readonly GraphDiffLineKind[] = ["added", "removed", "context"];
+
+function parseDiffCodeLine(entry: unknown): GraphDiffCodeLine | null {
+  if (!isRecord(entry)) {
+    return null;
+  }
+  const text = readOptionalString(entry, "text");
+  if (text === null) {
+    return null;
+  }
+  const kind = pickFrom(entry["kind"], DIFF_LINE_KINDS) ?? "context";
+  return { kind, text };
+}
+
+function parseDiffLines(raw: unknown): readonly GraphDiffCodeLine[] | null {
+  if (!Array.isArray(raw)) {
+    return null;
+  }
+  return raw.map((entry) => parseDiffCodeLine(entry)).filter((item): item is GraphDiffCodeLine => item !== null);
+}
+
+function readDiffMeta(
+  raw: JsonRecord,
+): { readonly commit?: string; readonly file: string; readonly title: string } | null {
+  const title = readRequiredString(raw, "title");
+  const file = readRequiredString(raw, "file");
+  if (title === null || file === null) {
+    return null;
+  }
+  const extras: { commit?: string } = {};
+  setOptional(extras, "commit", readOptionalString(raw, "commit"));
+  return { ...extras, file, title };
+}
+
+function parseGraphDiffPopover(raw: unknown): GraphNodeDiffPopover | null {
+  if (!isRecord(raw)) {
+    return null;
+  }
+  const meta = readDiffMeta(raw);
+  const lines = parseDiffLines(raw["lines"]);
+  if (meta === null || lines === null) {
+    return null;
+  }
+  return { ...meta, lines };
+}
+
+function readChangeLineExtras(entry: JsonRecord): {
+  readonly action?: MockupAction;
+  readonly diff?: GraphNodeDiffPopover;
+  readonly tag?: string;
+} {
+  const extras: { action?: MockupAction; diff?: GraphNodeDiffPopover; tag?: string } = {};
+  setOptional(extras, "action", parseAction(entry["action"]));
+  setOptional(extras, "diff", parseGraphDiffPopover(entry["diff"]));
+  setOptional(extras, "tag", readOptionalString(entry, "tag"));
+  return extras;
+}
+
+function parseGraphChangeLine(entry: unknown): GraphNodeChangeLine | null {
+  if (!isRecord(entry)) {
+    return null;
+  }
+  const text = readRequiredString(entry, "text");
+  if (text === null) {
+    return null;
+  }
+  const kind = pickFrom(entry["kind"], CHANGE_KINDS) ?? "neutral";
+  return { ...readChangeLineExtras(entry), kind, text };
+}
+
+function parseGraphChangeList(raw: unknown): readonly GraphNodeChangeLine[] | null {
+  if (!Array.isArray(raw)) {
+    return null;
+  }
+  const items = raw
+    .map((entry) => parseGraphChangeLine(entry))
+    .filter((item): item is GraphNodeChangeLine => item !== null);
+  if (items.length > ZERO) {
+    return items;
+  }
+  return null;
+}
+
+function readGraphNodeExtras(entry: JsonRecord): {
+  readonly changes?: readonly GraphNodeChangeLine[];
+  readonly footer?: string;
+  readonly status?: ProjectionEdgeStatus;
+  readonly subtitle?: string;
+} {
+  const extras: {
+    changes?: readonly GraphNodeChangeLine[];
+    footer?: string;
+    status?: ProjectionEdgeStatus;
+    subtitle?: string;
+  } = {};
+  setOptional(extras, "changes", parseGraphChangeList(entry["changes"]));
+  setOptional(extras, "footer", readOptionalString(entry, "footer"));
+  setOptional(extras, "status", pickFrom(entry["status"], EDGE_STATUSES));
+  setOptional(extras, "subtitle", readOptionalString(entry, "subtitle"));
+  return extras;
+}
 
 function parseGraphNodeItem(entry: unknown): GraphNodeItem | null {
   if (!isRecord(entry)) {
@@ -23,10 +139,7 @@ function parseGraphNodeItem(entry: unknown): GraphNodeItem | null {
   if (key === null || title === null) {
     return null;
   }
-  const extras: { status?: ProjectionEdgeStatus; subtitle?: string } = {};
-  setOptional(extras, "status", pickFrom(entry["status"], EDGE_STATUSES));
-  setOptional(extras, "subtitle", readOptionalString(entry, "subtitle"));
-  return { ...extras, key, title };
+  return { ...readGraphNodeExtras(entry), key, title };
 }
 
 function parseGraphEdgeItem(entry: unknown): ProjectionEdgeSpec | null {

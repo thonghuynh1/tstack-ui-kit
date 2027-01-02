@@ -12,6 +12,17 @@ interface BoxBounds {
   readonly width: number;
 }
 
+type BoxSide = "left" | "right" | "top" | "bottom";
+
+interface PortAttachment {
+  readonly edgeIndex: number;
+  readonly nodeKey: string;
+  readonly otherCoord: number;
+  readonly role: "from" | "to";
+  readonly side: BoxSide;
+  readonly sideLength?: number;
+}
+
 const ZERO = 0;
 const ONE = 1;
 const HALF = 2;
@@ -20,8 +31,10 @@ const EPSILON = 0.5;
 const MAX_CORNER_RADIUS = 10;
 const OBSTACLE_SLOP = 2;
 const MIN_CORRIDOR_GAP = 12;
-const OUTER_CORRIDOR_PAD = 18;
-const MIN_GUTTER_MARGIN = 12;
+const OUTER_CORRIDOR_PAD = 22;
+const MIN_GUTTER_MARGIN = 8;
+const PORT_SPREAD_STEP = 18;
+const PORT_EDGE_INSET = 6;
 
 function clampMid(value: number, edgeStart: number, edgeEnd: number): number {
   const low = Math.min(edgeStart, edgeEnd) + MIN_GUTTER_MARGIN;
@@ -241,5 +254,152 @@ function groupByKey<Item>(items: readonly Item[], keyOf: (item: Item) => string)
   return groups;
 }
 
-export { buildDetourWaypoints, buildRoundedPolyline, clampMid, computeCenteredOffset, groupByKey, measureNodeBoxes };
-export type { BoxBounds, Point };
+function findVerticalSpanObstacles(
+  span: { readonly endY: number; readonly lineX: number; readonly startY: number },
+  obstacles: readonly BoxBounds[],
+): readonly BoxBounds[] {
+  const spanMin = Math.min(span.startY, span.endY) - OBSTACLE_SLOP;
+  const spanMax = Math.max(span.startY, span.endY) + OBSTACLE_SLOP;
+  return obstacles.filter(
+    (box) =>
+      box.top >= spanMin &&
+      box.bottom <= spanMax &&
+      box.left - OBSTACLE_SLOP <= span.lineX &&
+      box.right + OBSTACLE_SLOP >= span.lineX,
+  );
+}
+
+function appendVerticalGapCorridors(sorted: readonly BoxBounds[], candidates: number[]): void {
+  const firstBox = sorted.at(ZERO);
+  if (!firstBox) {
+    return;
+  }
+  let maxRight = firstBox.right;
+  for (const box of sorted.slice(ONE)) {
+    if (box.left - maxRight >= MIN_CORRIDOR_GAP) {
+      candidates.push((maxRight + box.left) / HALF);
+    }
+    maxRight = Math.max(maxRight, box.right);
+  }
+  candidates.push(maxRight + OUTER_CORRIDOR_PAD);
+}
+
+function collectVerticalCorridors(obstacles: readonly BoxBounds[]): readonly number[] {
+  const sorted = obstacles.toSorted((first, second) => first.left - second.left);
+  const firstBox = sorted.at(ZERO);
+  if (!firstBox) {
+    return [];
+  }
+  const candidates: number[] = [firstBox.left - OUTER_CORRIDOR_PAD];
+  appendVerticalGapCorridors(sorted, candidates);
+  return candidates;
+}
+
+function verticalSpanEdges(obstacles: readonly BoxBounds[]): readonly [number, number] {
+  let minTop = Number.POSITIVE_INFINITY;
+  let maxBottom = Number.NEGATIVE_INFINITY;
+  for (const box of obstacles) {
+    minTop = Math.min(minTop, box.top);
+    maxBottom = Math.max(maxBottom, box.bottom);
+  }
+  return [minTop, maxBottom];
+}
+
+function orderedVerticalSpanEdges(
+  startY: number,
+  endY: number,
+  obstacles: readonly BoxBounds[],
+): readonly [number, number] {
+  const [minTop, maxBottom] = verticalSpanEdges(obstacles);
+  if (endY >= startY) {
+    return [minTop, maxBottom];
+  }
+  return [maxBottom, minTop];
+}
+
+function pickVisibleVerticalCorridor(spanObstacles: readonly BoxBounds[], targetX: number, laneOffset: number): number {
+  const raw = collectVerticalCorridors(spanObstacles);
+  const visible = raw.filter((coord) => coord + laneOffset >= ZERO);
+  if (visible.length > ZERO) {
+    return pickNearestCorridor(visible, targetX) + laneOffset;
+  }
+  return pickNearestCorridor(raw, targetX) + laneOffset;
+}
+
+function buildVerticalDetourWaypoints(options: {
+  readonly endX: number;
+  readonly endY: number;
+  readonly laneOffset: number;
+  readonly obstacles: readonly BoxBounds[];
+  readonly startX: number;
+  readonly startY: number;
+}): readonly Point[] | null {
+  const { endX, endY, laneOffset, obstacles, startX, startY } = options;
+  const spanObstacles = findVerticalSpanObstacles({ endY, lineX: (startX + endX) / HALF, startY }, obstacles);
+  if (spanObstacles.length === ZERO) {
+    return null;
+  }
+  const corridorX = pickVisibleVerticalCorridor(spanObstacles, (startX + endX) / HALF, laneOffset);
+  const [nearEdge, farEdge] = orderedVerticalSpanEdges(startY, endY, spanObstacles);
+  const turnA = clampMid((startY + nearEdge) / HALF, startY, nearEdge);
+  const turnB = clampMid((farEdge + endY) / HALF, farEdge, endY);
+  return [
+    { px: startX, py: startY },
+    { px: startX, py: turnA },
+    { px: corridorX, py: turnA },
+    { px: corridorX, py: turnB },
+    { px: endX, py: turnB },
+    { px: endX, py: endY },
+  ];
+}
+
+function resolvePortStep(list: readonly PortAttachment[]): number {
+  const first = list.at(ZERO);
+  if (!first || typeof first.sideLength !== "number" || list.length <= ONE) {
+    return PORT_SPREAD_STEP;
+  }
+  const usableSpan = Math.max(ZERO, first.sideLength - HALF * PORT_EDGE_INSET);
+  return Math.min(PORT_SPREAD_STEP, usableSpan / Math.max(ONE, list.length - ONE));
+}
+
+function assignSideGroupOffsets(
+  list: readonly PortAttachment[],
+  fromMap: Map<number, number>,
+  toMap: Map<number, number>,
+): void {
+  const ordered = list.toSorted((first, second) => first.otherCoord - second.otherCoord);
+  const step = resolvePortStep(ordered);
+  for (const [slot, att] of ordered.entries()) {
+    const offset = computeCenteredOffset(slot, ordered.length, step);
+    if (att.role === "from") {
+      fromMap.set(att.edgeIndex, offset);
+    } else {
+      toMap.set(att.edgeIndex, offset);
+    }
+  }
+}
+
+function buildUnifiedPortOffsets(attachments: readonly PortAttachment[]): {
+  readonly fromMap: ReadonlyMap<number, number>;
+  readonly toMap: ReadonlyMap<number, number>;
+} {
+  const fromMap = new Map<number, number>();
+  const toMap = new Map<number, number>();
+  const groups = groupByKey(attachments, (att) => `${att.nodeKey}:${att.side}`);
+  for (const list of groups.values()) {
+    assignSideGroupOffsets(list, fromMap, toMap);
+  }
+  return { fromMap, toMap };
+}
+
+export {
+  buildDetourWaypoints,
+  buildRoundedPolyline,
+  buildUnifiedPortOffsets,
+  buildVerticalDetourWaypoints,
+  clampMid,
+  computeCenteredOffset,
+  groupByKey,
+  measureNodeBoxes,
+};
+export type { BoxBounds, BoxSide, Point, PortAttachment };

@@ -10,6 +10,7 @@ import {
   PopoverHeader,
   PopoverTitle,
   PopoverTrigger,
+  ProjectionChangeList,
   ProjectionEntity,
   ProjectionGraph,
   ProjectionNode,
@@ -30,6 +31,8 @@ import {
 } from "../../index.ts";
 import type {
   AccordionNode,
+  GraphNodeChangeLine,
+  GridCols,
   MockupNode,
   PopoverNode,
   ProjectionGraphNode,
@@ -37,6 +40,7 @@ import type {
   TabsNode,
   TooltipNode,
 } from "./json-types.ts";
+import { COLS_FOUR, COLS_ONE, COLS_THREE, COLS_TWO } from "./json-types.ts";
 import {
   JsonDropdownField,
   renderAlert,
@@ -48,9 +52,11 @@ import {
   renderSlider,
   renderToggleGroup,
 } from "./json-renderer-extended-a.tsx";
+import type { ProjectionChangeItem, ProjectionDiffSpec } from "../../index.ts";
 import { interpolateText, readStringState } from "./json-state.ts";
 import type { JSX } from "react";
 import type { RenderCtx } from "./json-renderer-controls.tsx";
+import { renderEvidenceGallery } from "./json-renderer-evidence.tsx";
 
 const FIRST_INDEX = 0;
 
@@ -245,17 +251,68 @@ function subtitleProp(subtitle: string | undefined, ctx: RenderCtx): { readonly 
   return {};
 }
 
+const GRAPH_COLS_CLASSES: Readonly<Record<GridCols, string>> = {
+  [COLS_FOUR]: "grid-cols-1 @[500px]:grid-cols-2 @[760px]:grid-cols-4",
+  [COLS_ONE]: "grid-cols-1",
+  [COLS_THREE]: "grid-cols-1 @[460px]:grid-cols-2 @[600px]:grid-cols-3",
+  [COLS_TWO]: "grid-cols-1 @[520px]:grid-cols-2",
+};
+
+function toProjectionChangeItem(line: GraphNodeChangeLine, ctx: RenderCtx): ProjectionChangeItem {
+  const base: {
+    diff?: ProjectionDiffSpec;
+    kind: ProjectionChangeItem["kind"];
+    onClick?: () => void;
+    tag?: string;
+    text: string;
+  } = {
+    kind: line.kind,
+    text: interpolateText(line.text, ctx.state),
+  };
+  if (typeof line.tag === "string") {
+    base.tag = line.tag;
+  }
+  if (line.diff) {
+    base.diff = line.diff;
+  }
+  if (line.action) {
+    const { action } = line;
+    base.onClick = (): void => {
+      ctx.dispatch(action);
+    };
+  }
+  return base;
+}
+
+function renderNodeChanges(changes: readonly GraphNodeChangeLine[] | undefined, ctx: RenderCtx): JSX.Element | null {
+  if (!changes || changes.length === FIRST_INDEX) {
+    return null;
+  }
+  return <ProjectionChangeList items={changes.map((line) => toProjectionChangeItem(line, ctx))} />;
+}
+
+function footerProp(footer: string | undefined, ctx: RenderCtx): { readonly footer?: string } {
+  if (typeof footer === "string") {
+    return { footer: interpolateText(footer, ctx.state) };
+  }
+  return {};
+}
+
 function renderProjectionGraph(node: ProjectionGraphNode, ctx: RenderCtx): JSX.Element {
+  const colsClass = GRAPH_COLS_CLASSES[node.cols ?? COLS_THREE];
   return (
-    <ProjectionGraph edges={node.edges}>
-      <div className="grid grid-cols-1 gap-8 @[500px]:grid-cols-2 @[700px]:grid-cols-3">
+    <ProjectionGraph className="py-2" edges={node.edges}>
+      <div className={`grid items-start gap-x-24 gap-y-14 ${colsClass}`}>
         {node.nodes.map((item) => (
           <ProjectionNode key={item.key} nodeKey={item.key}>
             <ProjectionEntity
               status={item.status ?? "neutral"}
               {...subtitleProp(item.subtitle, ctx)}
+              {...footerProp(item.footer, ctx)}
               title={interpolateText(item.title, ctx.state)}
-            />
+            >
+              {renderNodeChanges(item.changes, ctx)}
+            </ProjectionEntity>
           </ProjectionNode>
         ))}
       </div>
@@ -266,6 +323,9 @@ function renderProjectionGraph(node: ProjectionGraphNode, ctx: RenderCtx): JSX.E
 function renderExtendedGroupD(node: MockupNode, ctx: RenderCtx): JSX.Element | null {
   if (node.type === "empty-state") {
     return renderEmptyState(node, ctx);
+  }
+  if (node.type === "evidence-gallery") {
+    return renderEvidenceGallery(node, ctx);
   }
   if (node.type === "delta-counters") {
     return renderDeltaCounters(node);

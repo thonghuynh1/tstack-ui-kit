@@ -37,7 +37,12 @@ const STROKE_WIDTH_DIFF = 2;
 const HALO_EXTRA_WIDTH = 3;
 const HALO_OPACITY = 0.85;
 const ORIGIN_DOT_RADIUS = 2.5;
-const LABEL_OFFSET_Y = 8;
+const LABEL_CHAR_WIDTH = 6.2;
+const LABEL_PAD_X = 10;
+const LABEL_PILL_HEIGHT = 16;
+const LABEL_HALF = 2;
+const LABEL_TEXT_DY = 3.5;
+const LABEL_HORIZ_LIFT = 13;
 
 const EDGE_COLORS: Readonly<Record<ProjectionEdgeStatus, string>> = {
   added: "var(--added-border)",
@@ -137,19 +142,42 @@ function ArrowMarkers({ markerPrefix }: { readonly markerPrefix: string }): JSX.
   );
 }
 
+function computeLabelCenterY(path: ComputedEdgePath): number {
+  if (path.axis === "horizontal") {
+    return path.labelY - LABEL_HORIZ_LIFT;
+  }
+  return path.labelY;
+}
+
 function EdgeLabel({ edge }: { readonly edge: RenderedEdge }): JSX.Element | null {
   if (edge.label === null) {
     return null;
   }
+  const pillWidth = Math.ceil(edge.label.length * LABEL_CHAR_WIDTH + LABEL_PAD_X);
+  const centerY = computeLabelCenterY(edge.path);
+  const rectX = edge.path.labelX - pillWidth / LABEL_HALF;
+  const rectY = centerY - LABEL_PILL_HEIGHT / LABEL_HALF;
   return (
-    <text
-      className="fill-muted-foreground font-mono text-[10px]"
-      textAnchor="middle"
-      x={edge.path.labelX}
-      y={edge.path.labelY - LABEL_OFFSET_Y}
-    >
-      {edge.label}
-    </text>
+    <g>
+      <rect
+        fill="var(--surface-raised)"
+        height={LABEL_PILL_HEIGHT}
+        rx="4"
+        stroke="var(--border)"
+        strokeWidth="1"
+        width={pillWidth}
+        x={rectX}
+        y={rectY}
+      />
+      <text
+        className="fill-foreground font-mono text-[10px]"
+        textAnchor="middle"
+        x={edge.path.labelX}
+        y={centerY + LABEL_TEXT_DY}
+      >
+        {edge.label}
+      </text>
+    </g>
   );
 }
 
@@ -204,7 +232,9 @@ function ProjectionGraph({ children, className, edges, ...props }: ProjectionGra
 
   return (
     <div className={cn("relative", className)} data-slot="projection-graph" ref={containerRef} {...props}>
-      <div className="relative z-20">{children}</div>
+      <div className="relative z-20 px-16" data-slot="projection-graph-content">
+        {children}
+      </div>
       <EdgeSvgLayer edges={renderedEdges} markerPrefix={markerPrefix} />
     </div>
   );

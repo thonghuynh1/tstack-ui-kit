@@ -72,6 +72,15 @@ export {
   type EmptyStateSize,
 } from "./components/empty-state.tsx";
 export {
+  EvidenceCard,
+  EvidenceGallery,
+  type EvidenceCardProps,
+  type EvidenceGalleryCols,
+  type EvidenceGalleryProps,
+  type EvidenceItem,
+  type EvidenceItemKind,
+} from "./components/evidence-gallery.tsx";
+export {
   Dropdown,
   DropdownContent,
   DropdownEmpty,
@@ -100,6 +109,17 @@ export {
   type PopoverProps,
   type PopoverTriggerProps,
 } from "./components/popover.tsx";
+export {
+  ProjectionChangeList,
+  ProjectionDiffPopover,
+  type ProjectionChangeItem,
+  type ProjectionChangeKind,
+  type ProjectionChangeListProps,
+  type ProjectionDiffCodeLine,
+  type ProjectionDiffLineKind,
+  type ProjectionDiffPopoverProps,
+  type ProjectionDiffSpec,
+} from "./components/projection-change-list.tsx";
 export {
   ProjectionGraph,
   ProjectionNode,

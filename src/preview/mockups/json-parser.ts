@@ -58,6 +58,7 @@ import {
 import { parseMeta, parseRevision, validateSchemaVersion } from "./json-parser-meta.ts";
 import { CURRENT_SCHEMA_VERSION } from "./json-types.ts";
 import type { JsonRecord } from "./json-parser-helpers.ts";
+import { parseEvidenceGalleryNode } from "./json-parser-evidence.ts";
 
 const GAPS = ["sm", "md", "lg"] as const;
 const JUSTIFIES = ["start", "between", "end"] as const;
@@ -208,6 +209,7 @@ const NODE_HANDLERS: Readonly<
   dropdown: (raw) => parseDropdownNode(raw),
   "empty-state": (raw, depth, parseAny) =>
     parseEmptyStateNode(raw, depth, (items, nextDepth) => parseChildren(items, nextDepth, parseAny)),
+  "evidence-gallery": (raw) => parseEvidenceGalleryNode(raw),
   grid: parseGridNode,
   input: (raw) => parseInputNode(raw),
   "multi-select": (raw) => parseMultiSelectNode(raw),

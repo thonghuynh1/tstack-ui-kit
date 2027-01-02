@@ -140,11 +140,56 @@ interface AccordionNode extends BaseNode {
   readonly type: "accordion";
 }
 
+type GraphChangeKind = "added" | "removed" | "modified" | "neutral";
+type GraphDiffLineKind = "added" | "removed" | "context";
+
+interface GraphDiffCodeLine {
+  readonly kind: GraphDiffLineKind;
+  readonly text: string;
+}
+
+interface GraphNodeDiffPopover {
+  readonly commit?: string;
+  readonly file: string;
+  readonly lines: readonly GraphDiffCodeLine[];
+  readonly title: string;
+}
+
+interface GraphNodeChangeLine {
+  readonly action?: MockupAction;
+  readonly diff?: GraphNodeDiffPopover;
+  readonly kind: GraphChangeKind;
+  readonly tag?: string;
+  readonly text: string;
+}
+
 interface GraphNodeItem {
+  readonly changes?: readonly GraphNodeChangeLine[];
+  readonly footer?: string;
   readonly key: string;
   readonly status?: "neutral" | "added" | "removed" | "modified" | "moved";
   readonly subtitle?: string;
   readonly title: string;
+}
+
+type EvidenceItemKind = "image" | "video" | "text";
+
+interface EvidenceItemSpec {
+  readonly badge?: string;
+  readonly caption?: string;
+  readonly duration?: string;
+  readonly kind: EvidenceItemKind;
+  readonly label: string;
+  readonly posterSrc?: string;
+  readonly relPath: string;
+  readonly src?: string;
+  readonly textPreview?: string;
+}
+
+interface EvidenceGalleryNode extends BaseNode {
+  readonly cols?: GridCols;
+  readonly items: readonly EvidenceItemSpec[];
+  readonly type: "evidence-gallery";
 }
 
 interface ProjectionGraphNode extends BaseNode {
@@ -208,6 +253,7 @@ type MockupNode =
   | DialogNode
   | DividerNode
   | EmptyStateNode
+  | EvidenceGalleryNode
   | ExtendedLeafNode
   | GridNode
   | InputNode
@@ -249,9 +295,17 @@ export type {
   CardNode,
   DialogNode,
   EmptyStateNode,
+  EvidenceGalleryNode,
+  EvidenceItemKind,
+  EvidenceItemSpec,
+  GraphChangeKind,
+  GraphDiffCodeLine,
+  GraphDiffLineKind,
+  GraphNodeChangeLine,
+  GraphNodeDiffPopover,
+  GraphNodeItem,
   GridCols,
   GridNode,
-  GraphNodeItem,
   InputNode,
   MockupAction,
   MockupNode,

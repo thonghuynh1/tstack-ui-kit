@@ -1,7 +1,9 @@
-import type { BoxBounds, Point } from "./graph-routing.ts";
+import type { BoxBounds, BoxSide, Point, PortAttachment } from "./graph-routing.ts";
 import {
   buildDetourWaypoints,
   buildRoundedPolyline,
+  buildUnifiedPortOffsets,
+  buildVerticalDetourWaypoints,
   clampMid,
   computeCenteredOffset,
   groupByKey,
@@ -10,6 +12,7 @@ import {
 type BoxRect = BoxBounds;
 
 interface ComputedEdgePath {
+  readonly axis: EdgeAxis;
   readonly labelX: number;
   readonly labelY: number;
   readonly pathData: string;
@@ -36,15 +39,12 @@ interface SegmentPoints {
   readonly startY: number;
 }
 
-type EdgeAxis = "horizontal" | "vertical";
-
 const ZERO = 0;
 const HALF = 2;
 const HORIZONTAL_GAP_THRESHOLD = 12;
 const VERTICAL_GAP_THRESHOLD = 6;
 const STRAIGHT_EPSILON = 1;
-const PORT_SPREAD_STEP = 12;
-const LANE_SPREAD_STEP = 16;
+const LANE_SPREAD_STEP = 14;
 const STRAIGHT_LANE_THRESHOLD = 14;
 const CHANNEL_BUCKET = 24;
 
@@ -63,8 +63,9 @@ function resolveEdgeAxis(from: BoxRect, to: BoxRect): EdgeAxis {
   return "vertical";
 }
 
-function buildStraightPath(pts: SegmentPoints): ComputedEdgePath {
+function buildStraightPath(pts: SegmentPoints, axis: EdgeAxis): ComputedEdgePath {
   return {
+    axis,
     labelX: (pts.startX + pts.endX) / HALF,
     labelY: (pts.startY + pts.endY) / HALF,
     pathData: buildRoundedPolyline([
@@ -83,6 +84,7 @@ function buildDetourResult(pts: SegmentPoints, detour: readonly Point[]): Comput
     labelY = midPt.py;
   }
   return {
+    axis: "horizontal",
     labelX: (pts.startX + pts.endX) / HALF,
     labelY,
     pathData: buildRoundedPolyline(detour),
@@ -104,10 +106,11 @@ function buildHorizontalOrtho(pts: SegmentPoints, laneOffset: number, obstacles:
     return buildDetourResult(pts, detour);
   }
   if (Math.abs(pts.endY - pts.startY) <= STRAIGHT_EPSILON) {
-    return buildStraightPath(pts);
+    return buildStraightPath(pts, "horizontal");
   }
   const midX = clampMid((pts.startX + pts.endX) / HALF + laneOffset, pts.startX, pts.endX);
   return {
+    axis: "horizontal",
     labelX: midX,
     labelY: (pts.startY + pts.endY) / HALF,
     pathData: buildRoundedPolyline([
@@ -121,12 +124,40 @@ function buildHorizontalOrtho(pts: SegmentPoints, laneOffset: number, obstacles:
   };
 }
 
-function buildVerticalOrtho(pts: SegmentPoints, laneOffset: number): ComputedEdgePath {
+function buildVerticalDetourResult(pts: SegmentPoints, detour: readonly Point[]): ComputedEdgePath {
+  const midPt = detour.at(HALF);
+  let labelX = (pts.startX + pts.endX) / HALF;
+  if (midPt) {
+    labelX = midPt.px;
+  }
+  return {
+    axis: "vertical",
+    labelX,
+    labelY: (pts.startY + pts.endY) / HALF,
+    pathData: buildRoundedPolyline(detour),
+    startX: pts.startX,
+    startY: pts.startY,
+  };
+}
+
+function buildVerticalOrtho(pts: SegmentPoints, laneOffset: number, obstacles: readonly BoxRect[]): ComputedEdgePath {
+  const detour = buildVerticalDetourWaypoints({
+    endX: pts.endX,
+    endY: pts.endY,
+    laneOffset,
+    obstacles,
+    startX: pts.startX,
+    startY: pts.startY,
+  });
+  if (detour !== null) {
+    return buildVerticalDetourResult(pts, detour);
+  }
   if (Math.abs(pts.endX - pts.startX) <= STRAIGHT_EPSILON) {
-    return buildStraightPath(pts);
+    return buildStraightPath(pts, "vertical");
   }
   const midY = clampMid((pts.startY + pts.endY) / HALF + laneOffset, pts.startY, pts.endY);
   return {
+    axis: "vertical",
     labelX: (pts.startX + pts.endX) / HALF,
     labelY: midY,
     pathData: buildRoundedPolyline([
@@ -184,7 +215,7 @@ function computeEdgePath(options: {
   if (axis === "horizontal") {
     return buildHorizontalOrtho(pts, laneOffset, options.obstacles ?? []);
   }
-  return buildVerticalOrtho(pts, laneOffset);
+  return buildVerticalOrtho(pts, laneOffset, options.obstacles ?? []);
 }
 
 function bucketCoord(value: number): number {
@@ -256,21 +287,62 @@ function resolveCandidates<EdgeType extends EdgeLayoutInput>(
   return candidates;
 }
 
+type EdgeAxis = "horizontal" | "vertical";
+
+function resolveSides(from: BoxRect, to: BoxRect): readonly [BoxSide, BoxSide] {
+  if (to.left >= from.right + HORIZONTAL_GAP_THRESHOLD) {
+    return ["right", "left"];
+  }
+  if (from.left >= to.right + HORIZONTAL_GAP_THRESHOLD) {
+    return ["left", "right"];
+  }
+  if (to.top >= from.bottom + VERTICAL_GAP_THRESHOLD) {
+    return ["bottom", "top"];
+  }
+  return ["top", "bottom"];
+}
+
+function sideLengthForBox(box: BoxRect, side: BoxSide): number {
+  if (side === "left" || side === "right") {
+    return box.height;
+  }
+  return box.width;
+}
+
+function collectPortAttachments<EdgeType extends EdgeLayoutInput>(
+  candidates: readonly ResolvedEdgeCandidate<EdgeType>[],
+): readonly PortAttachment[] {
+  const attachments: PortAttachment[] = [];
+  for (const item of candidates) {
+    const [fromSide, toSide] = resolveSides(item.fromBox, item.toBox);
+    attachments.push(
+      {
+        edgeIndex: item.index,
+        nodeKey: item.edge.from,
+        otherCoord: sortCoordForPort(item.fromBox, item.toBox),
+        role: "from",
+        side: fromSide,
+        sideLength: sideLengthForBox(item.fromBox, fromSide),
+      },
+      {
+        edgeIndex: item.index,
+        nodeKey: item.edge.to,
+        otherCoord: sortCoordForPort(item.toBox, item.fromBox),
+        role: "to",
+        side: toSide,
+        sideLength: sideLengthForBox(item.toBox, toSide),
+      },
+    );
+  }
+  return attachments;
+}
+
 function layoutGraphEdges<EdgeType extends EdgeLayoutInput>(
   edges: readonly EdgeType[],
   boxes: ReadonlyMap<string, BoxRect>,
 ): readonly { readonly edge: EdgeType; readonly index: number; readonly path: ComputedEdgePath }[] {
   const candidates = resolveCandidates(edges, boxes);
-  const outOffsets = buildOffsetLookup(
-    groupByKey(candidates, (item) => item.edge.from),
-    (item) => sortCoordForPort(item.fromBox, item.toBox),
-    PORT_SPREAD_STEP,
-  );
-  const inOffsets = buildOffsetLookup(
-    groupByKey(candidates, (item) => item.edge.to),
-    (item) => sortCoordForPort(item.toBox, item.fromBox),
-    PORT_SPREAD_STEP,
-  );
+  const { fromMap, toMap } = buildUnifiedPortOffsets(collectPortAttachments(candidates));
   const laneOffsets = buildOffsetLookup(
     groupByKey(
       candidates.filter((item) => needsChannelLane(item)),
@@ -284,11 +356,11 @@ function layoutGraphEdges<EdgeType extends EdgeLayoutInput>(
     index: item.index,
     path: computeEdgePath({
       from: item.fromBox,
-      fromOffset: outOffsets.get(item.index) ?? ZERO,
+      fromOffset: fromMap.get(item.index) ?? ZERO,
       laneOffset: laneOffsets.get(item.index) ?? ZERO,
       obstacles: collectObstacles(boxes, item.edge),
       to: item.toBox,
-      toOffset: inOffsets.get(item.index) ?? ZERO,
+      toOffset: toMap.get(item.index) ?? ZERO,
     }),
   }));
 }

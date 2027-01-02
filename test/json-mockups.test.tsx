@@ -187,3 +187,76 @@ it(
     expect(runStudioJsonScenario()).toStrictEqual([true, true, true]);
   },
 );
+
+function readFirstGraphChanges(
+  spec: MockupSpec,
+): readonly { readonly diff?: { readonly commit?: string; readonly file: string } }[] {
+  if (spec.root.type !== "projection-graph") {
+    throw new Error("Expected projection-graph root");
+  }
+  const firstNode = spec.root.nodes[FIRST_INDEX];
+  if (!firstNode) {
+    throw new Error("Expected first graph node");
+  }
+  if (!firstNode.changes) {
+    throw new Error("Expected changes on first graph node");
+  }
+  return firstNode.changes;
+}
+
+function readFirstNodeDiff(spec: MockupSpec): Readonly<Record<string, boolean | string>> {
+  const firstChange = readFirstGraphChanges(spec)[FIRST_INDEX];
+  if (!firstChange) {
+    throw new Error("Expected first change item");
+  }
+  if (!firstChange.diff) {
+    throw new Error("Expected change diff on first graph node");
+  }
+  return {
+    file: firstChange.diff.file,
+    hasCommit: typeof firstChange.diff.commit === "string",
+  };
+}
+
+function inspectWorkingTreeDiffSpec(): Readonly<Record<string, boolean | string>> {
+  const parsed = parseMockupJson(
+    JSON.stringify({
+      root: {
+        edges: [],
+        nodes: [
+          {
+            changes: [
+              {
+                diff: {
+                  file: "src/lib/graph-routing.ts",
+                  lines: [{ kind: "added", text: "const PORT_EDGE_INSET = 6;" }],
+                  title: "Working tree diff",
+                },
+                kind: "modified",
+                text: "resolvePortStep()",
+              },
+            ],
+            key: "routing",
+            title: "Graph routing",
+          },
+        ],
+        type: "projection-graph",
+      },
+      slug: "working-tree-diff-demo",
+      title: "Working Tree Diff",
+    }),
+  );
+  if (!parsed.ok) {
+    throw new Error(parsed.error);
+  }
+  return readFirstNodeDiff(parsed.spec);
+}
+
+it("parses projection-graph change diffs cleanly when optional commit is omitted", { timeout: 10_000 }, () => {
+  expect.hasAssertions();
+
+  expect(inspectWorkingTreeDiffSpec()).toStrictEqual({
+    file: "src/lib/graph-routing.ts",
+    hasCommit: false,
+  });
+});
