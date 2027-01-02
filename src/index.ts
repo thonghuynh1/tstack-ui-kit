@@ -95,6 +95,19 @@ export {
   type DropdownSearchProps,
   type DropdownTriggerProps,
 } from "./components/dropdown.tsx";
+export {
+  ExpandableCard,
+  ExpandableCardActions,
+  ExpandableCardContent,
+  ExpandableCardHeader,
+  ExpandableCardTrigger,
+  type ExpandableCardActionsProps,
+  type ExpandableCardContentProps,
+  type ExpandableCardHeaderProps,
+  type ExpandableCardProps,
+  type ExpandableCardTone,
+  type ExpandableCardTriggerProps,
+} from "./components/expandable-card.tsx";
 export { Input, type InputProps } from "./components/input.tsx";
 export { Label, type LabelProps } from "./components/label.tsx";
 export { MultiSelect, type MultiSelectProps } from "./components/multi-select.tsx";
