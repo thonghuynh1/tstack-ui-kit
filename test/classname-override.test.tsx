@@ -6,6 +6,11 @@ import {
   Button,
   Card,
   Dialog,
+  ExpandableCard,
+  ExpandableCardActions,
+  ExpandableCardContent,
+  ExpandableCardHeader,
+  ExpandableCardTrigger,
   Input,
   SearchInput,
   SegmentedControl,
@@ -61,11 +66,24 @@ function ClassNameHarness(): JSX.Element {
           <span>Body</span>
         </AccordionItem>
       </Accordion>
+      <ExpandableCard className="rounded-none p-1" defaultOpen>
+        <ExpandableCardHeader className="px-6 py-4">
+          <ExpandableCardTrigger className="text-base">Expandable Title</ExpandableCardTrigger>
+          <ExpandableCardActions className="gap-3">
+            <span>Act</span>
+          </ExpandableCardActions>
+        </ExpandableCardHeader>
+        <ExpandableCardContent className="p-6">Expandable Body</ExpandableCardContent>
+      </ExpandableCard>
       <Dialog className="max-w-4xl" onOpenChange={noop} open title="Wide Modal">
         <span>Modal body</span>
       </Dialog>
     </div>
   );
+}
+
+function hasOverride(className: string, added: string, replaced: string): boolean {
+  return className.includes(added) && !className.includes(replaced);
 }
 
 function collectClassNameOverrides(container: HTMLElement): Readonly<Record<string, boolean>> {
@@ -74,14 +92,20 @@ function collectClassNameOverrides(container: HTMLElement): Readonly<Record<stri
   const searchField = queryRequiredElement(container, '[data-slot="search-input"]').className;
   const tableWrap = queryRequiredElement(container, '[data-slot="table-container"]').className;
   const tableCell = queryRequiredElement(container, '[data-slot="table-cell"]').className;
+  const expCard = queryRequiredElement(container, '[data-slot="expandable-card"]').className;
+  const expHeader = queryRequiredElement(container, '[data-slot="expandable-card-header"]').className;
+  const expContent = queryRequiredElement(container, '[data-slot="expandable-card-content"]').className;
   const dialog = queryRequiredElement(document.body, '[role="dialog"]').className;
 
   return {
-    buttonHeightOverridden: btn.includes("h-12") && !btn.includes("h-9"),
-    dialogWidthOverridden: dialog.includes("max-w-4xl") && !dialog.includes("max-w-lg"),
-    searchInputOverridden: searchField.includes("h-11") && !searchField.includes("h-9"),
+    buttonHeightOverridden: hasOverride(btn, "h-12", "h-9"),
+    dialogWidthOverridden: hasOverride(dialog, "max-w-4xl", "max-w-lg"),
+    expandableCardOverridden: hasOverride(expCard, "rounded-none", "rounded-xl"),
+    expandableContentOverridden: hasOverride(expContent, "p-6", "px-3.5"),
+    expandableHeaderOverridden: hasOverride(expHeader, "px-6", "px-3.5"),
+    searchInputOverridden: hasOverride(searchField, "h-11", "h-9"),
     searchWrapperOverridden: searchWrap.includes("max-w-xs"),
-    tableCellOverridden: tableCell.includes("align-top") && !tableCell.includes("align-middle"),
+    tableCellOverridden: hasOverride(tableCell, "align-top", "align-middle"),
     tableContainerOverridden: tableWrap.includes("border-0"),
   };
 }
@@ -95,6 +119,9 @@ it("merges external className overrides cleanly across primitives", { timeout: 1
     expect(collectClassNameOverrides(rendered.container)).toStrictEqual({
       buttonHeightOverridden: true,
       dialogWidthOverridden: true,
+      expandableCardOverridden: true,
+      expandableContentOverridden: true,
+      expandableHeaderOverridden: true,
       searchInputOverridden: true,
       searchWrapperOverridden: true,
       tableCellOverridden: true,
