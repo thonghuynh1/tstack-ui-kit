@@ -19,6 +19,24 @@ export {
 } from "./components/alert.tsx";
 export { Badge, type BadgeProps, type BadgeVariant } from "./components/badge.tsx";
 export {
+  Breadcrumb,
+  BreadcrumbButton,
+  BreadcrumbEllipsis,
+  BreadcrumbItem,
+  BreadcrumbLink,
+  BreadcrumbList,
+  BreadcrumbPage,
+  BreadcrumbSeparator,
+  type BreadcrumbButtonProps,
+  type BreadcrumbEllipsisProps,
+  type BreadcrumbItemProps,
+  type BreadcrumbLinkProps,
+  type BreadcrumbListProps,
+  type BreadcrumbPageProps,
+  type BreadcrumbProps,
+  type BreadcrumbSeparatorProps,
+} from "./components/breadcrumb.tsx";
+export {
   ButtonGroup,
   ButtonGroupSeparator,
   ButtonGroupText,
@@ -161,6 +179,22 @@ export {
   type TooltipProps,
   type TooltipSide,
 } from "./components/tooltip.tsx";
+export {
+  TopNav,
+  TopNavActions,
+  TopNavBar,
+  TopNavBrand,
+  TopNavItem,
+  TopNavLinks,
+  TopNavSubBar,
+  type TopNavActionsProps,
+  type TopNavBarProps,
+  type TopNavBrandProps,
+  type TopNavItemProps,
+  type TopNavLinksProps,
+  type TopNavProps,
+  type TopNavSubBarProps,
+} from "./components/top-nav.tsx";
 export { ThemeProvider, useTheme, type ThemeContextValue, type ThemeProviderProps } from "./lib/theme.ts";
 export {
   TSTACK_THEME_STORAGE_KEY,

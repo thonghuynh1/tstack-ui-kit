@@ -66,6 +66,63 @@ const USAGE_PART_C: Readonly<Record<string, UsageSnippet>> = {
   </EmptyStateAction>
 </EmptyState>`,
   },
+  navigation: {
+    json: toJsonSpec({
+      root: {
+        children: [
+          {
+            children: [
+              { content: "Fabric", tone: "heading", type: "text" },
+              { label: "Waiter Board", size: "sm", type: "button", variant: "secondary" },
+              { label: "Projections (3)", size: "sm", type: "button", variant: "ghost" },
+              { label: "UI Kit", size: "sm", type: "button", variant: "ghost" },
+            ],
+            className: "border-b border-border pb-2",
+            type: "row",
+          },
+          {
+            children: [{ content: "Fabric / Waiter Board / Order #418", tone: "muted", type: "text" }],
+            type: "row",
+          },
+        ],
+        gap: "sm",
+        type: "stack",
+      },
+      slug: "usage-navigation",
+      state: {},
+      title: "TopNav & Breadcrumb Usage",
+    }),
+    title: "TopNav & Breadcrumb",
+    tsx: `import {
+  Breadcrumb, BreadcrumbItem, BreadcrumbLink, BreadcrumbList,
+  BreadcrumbPage, BreadcrumbSeparator, Separator, TopNav,
+  TopNavActions, TopNavBar, TopNavBrand, TopNavItem, TopNavLinks, TopNavSubBar,
+} from "tstack-ui-kit";
+
+<TopNav>
+  <TopNavBar>
+    <div className="flex items-center gap-2.5">
+      <TopNavBrand>Fabric</TopNavBrand>
+      <Separator className="h-4" orientation="vertical" />
+      <TopNavLinks>
+        <TopNavItem active href="/">Waiter Board</TopNavItem>
+        <TopNavItem href="/projections">Projections</TopNavItem>
+        <TopNavItem href="/ui-kit">UI Kit</TopNavItem>
+      </TopNavLinks>
+    </div>
+    <TopNavActions>{/* theme toggle, user */}</TopNavActions>
+  </TopNavBar>
+  <TopNavSubBar>
+    <Breadcrumb>
+      <BreadcrumbList>
+        <BreadcrumbItem><BreadcrumbLink href="/">Fabric</BreadcrumbLink></BreadcrumbItem>
+        <BreadcrumbSeparator />
+        <BreadcrumbItem><BreadcrumbPage>Waiter Board</BreadcrumbPage></BreadcrumbItem>
+      </BreadcrumbList>
+    </Breadcrumb>
+  </TopNavSubBar>
+</TopNav>`,
+  },
   "projection-graph": {
     json: toJsonSpec({
       root: {

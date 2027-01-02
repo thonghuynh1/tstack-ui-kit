@@ -212,4 +212,6 @@ function EmptyStateSection(): JSX.Element {
 
 export { AccordionSection } from "./accordion-story.tsx";
 export { DropdownSection } from "./dropdown-story.tsx";
+export { NavigationSection } from "./navigation-story.tsx";
+export { PreviewHeader } from "./preview-header.tsx";
 export { AlertsSection, EmptyStateSection, OverlaysAndGroupsSection };

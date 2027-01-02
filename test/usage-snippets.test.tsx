@@ -5,7 +5,7 @@ import { ThemeProvider } from "../src/index.ts";
 import { parseMockupJson } from "../src/preview/mockups/json-parser.ts";
 import { renderIntoDom } from "./components-harness.tsx";
 
-const EXPECTED_SNIPPET_COUNT = 19;
+const EXPECTED_SNIPPET_COUNT = 20;
 
 function validateAndRenderAllSnippets(): readonly [number, readonly string[]] {
   const entries = Object.entries(PRIMITIVE_USAGE);

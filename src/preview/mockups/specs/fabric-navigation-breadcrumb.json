@@ -1,0 +1,1183 @@
+{
+  "current": {
+    "meta": {
+      "app": "fabric",
+      "description": "Shared Fabric top navigation bar + breadcrumb primitive designs for tstack-ui-kit across Waiter Board (/), Projections (/projections), UI Kit (/ui-kit), and aiNho Memory (/memory).",
+      "slug": "fabric-navigation-breadcrumb",
+      "status": "draft",
+      "tags": ["fabric", "navigation", "breadcrumb", "header", "tstack-ui-kit"],
+      "title": "Fabric — Shared Navigation & Breadcrumb"
+    },
+    "revision": {
+      "author": "agent",
+      "note": "Interactive comparison of 3 shared navigation + breadcrumb layouts with Gate-2 visibility toggle and clickable breadcrumb drill-down",
+      "number": 1,
+      "updatedAt": "2027-01-02T08:50:00.000Z"
+    },
+    "root": {
+      "children": [
+        {
+          "badge": {
+            "label": "Interactive Prototype",
+            "variant": "info"
+          },
+          "children": [
+            {
+              "children": [
+                {
+                  "children": [
+                    {
+                      "content": "Layout Pattern",
+                      "tone": "muted",
+                      "type": "text"
+                    },
+                    {
+                      "bind": "layout",
+                      "options": [
+                        { "label": "Two-Row (Nav + Crumb)", "value": "two-row" },
+                        { "label": "Single-Row (Compact)", "value": "single-row" },
+                        { "label": "Hybrid (Pinned + More)", "value": "hybrid" }
+                      ],
+                      "type": "segmented-control"
+                    }
+                  ],
+                  "gap": "sm",
+                  "type": "stack"
+                },
+                {
+                  "children": [
+                    {
+                      "content": "Breadcrumb Depth",
+                      "tone": "muted",
+                      "type": "text"
+                    },
+                    {
+                      "bind": "depth",
+                      "options": [
+                        { "label": "Root", "value": "root" },
+                        { "label": "Sub-page", "value": "sub" },
+                        { "label": "Deep Detail", "value": "deep" }
+                      ],
+                      "type": "segmented-control"
+                    }
+                  ],
+                  "gap": "sm",
+                  "type": "stack"
+                },
+                {
+                  "children": [
+                    {
+                      "content": "Viewer Role (Gate 2)",
+                      "tone": "muted",
+                      "type": "text"
+                    },
+                    {
+                      "bind": "role",
+                      "options": [
+                        { "label": "Owner (4 apps)", "value": "owner" },
+                        { "label": "Team (3 apps)", "value": "team" }
+                      ],
+                      "type": "segmented-control"
+                    }
+                  ],
+                  "gap": "sm",
+                  "type": "stack"
+                }
+              ],
+              "cols": 3,
+              "type": "grid"
+            }
+          ],
+          "className": "bg-[var(--surface-inset)]/60",
+          "description": "Click apps, breadcrumb segments, depth, or viewer role below to compare how shared tstack-ui-kit Navigation + Breadcrumb primitives behave across every Fabric surface.",
+          "size": "sm",
+          "title": "Preview Controls",
+          "type": "card"
+        },
+        {
+          "children": [
+            {
+              "children": [
+                {
+                  "children": [
+                    {
+                      "children": [
+                        {
+                          "className": "text-sm font-semibold tracking-tight",
+                          "content": "Fabric",
+                          "tone": "heading",
+                          "type": "text"
+                        },
+                        {
+                          "label": "local",
+                          "type": "badge",
+                          "variant": "outline"
+                        },
+                        {
+                          "className": "mx-1 text-border",
+                          "content": "|",
+                          "tone": "muted",
+                          "type": "text"
+                        },
+                        {
+                          "action": {
+                            "kind": "batch",
+                            "steps": [
+                              { "key": "app", "kind": "set", "value": "board" },
+                              { "key": "appLabel", "kind": "set", "value": "Waiter Board" },
+                              { "key": "mountPath", "kind": "set", "value": "/" },
+                              { "key": "crumb2", "kind": "set", "value": "Order #418" },
+                              { "key": "crumb3", "kind": "set", "value": "Plan Diff" }
+                            ]
+                          },
+                          "className": "h-7 px-2.5 text-xs",
+                          "label": "Waiter Board",
+                          "size": "sm",
+                          "type": "button",
+                          "variant": "secondary",
+                          "when": { "equals": "board", "key": "app" }
+                        },
+                        {
+                          "action": {
+                            "kind": "batch",
+                            "steps": [
+                              { "key": "app", "kind": "set", "value": "board" },
+                              { "key": "appLabel", "kind": "set", "value": "Waiter Board" },
+                              { "key": "mountPath", "kind": "set", "value": "/" },
+                              { "key": "crumb2", "kind": "set", "value": "Order #418" },
+                              { "key": "crumb3", "kind": "set", "value": "Plan Diff" }
+                            ]
+                          },
+                          "className": "h-7 px-2.5 text-xs text-muted-foreground",
+                          "label": "Waiter Board",
+                          "size": "sm",
+                          "type": "button",
+                          "variant": "ghost",
+                          "when": { "equals": "projections", "key": "app" }
+                        },
+                        {
+                          "action": {
+                            "kind": "batch",
+                            "steps": [
+                              { "key": "app", "kind": "set", "value": "board" },
+                              { "key": "appLabel", "kind": "set", "value": "Waiter Board" },
+                              { "key": "mountPath", "kind": "set", "value": "/" },
+                              { "key": "crumb2", "kind": "set", "value": "Order #418" },
+                              { "key": "crumb3", "kind": "set", "value": "Plan Diff" }
+                            ]
+                          },
+                          "className": "h-7 px-2.5 text-xs text-muted-foreground",
+                          "label": "Waiter Board",
+                          "size": "sm",
+                          "type": "button",
+                          "variant": "ghost",
+                          "when": { "equals": "ui-kit", "key": "app" }
+                        },
+                        {
+                          "action": {
+                            "kind": "batch",
+                            "steps": [
+                              { "key": "app", "kind": "set", "value": "board" },
+                              { "key": "appLabel", "kind": "set", "value": "Waiter Board" },
+                              { "key": "mountPath", "kind": "set", "value": "/" },
+                              { "key": "crumb2", "kind": "set", "value": "Order #418" },
+                              { "key": "crumb3", "kind": "set", "value": "Plan Diff" }
+                            ]
+                          },
+                          "className": "h-7 px-2.5 text-xs text-muted-foreground",
+                          "label": "Waiter Board",
+                          "size": "sm",
+                          "type": "button",
+                          "variant": "ghost",
+                          "when": { "equals": "memory", "key": "app" }
+                        },
+                        {
+                          "action": {
+                            "kind": "batch",
+                            "steps": [
+                              { "key": "app", "kind": "set", "value": "projections" },
+                              { "key": "appLabel", "kind": "set", "value": "Projections" },
+                              { "key": "mountPath", "kind": "set", "value": "/projections" },
+                              { "key": "crumb2", "kind": "set", "value": "tkitchen" },
+                              { "key": "crumb3", "kind": "set", "value": "Plan v4" }
+                            ]
+                          },
+                          "className": "h-7 px-2.5 text-xs",
+                          "label": "Projections (3)",
+                          "size": "sm",
+                          "type": "button",
+                          "variant": "secondary",
+                          "when": { "equals": "projections", "key": "app" }
+                        },
+                        {
+                          "action": {
+                            "kind": "batch",
+                            "steps": [
+                              { "key": "app", "kind": "set", "value": "projections" },
+                              { "key": "appLabel", "kind": "set", "value": "Projections" },
+                              { "key": "mountPath", "kind": "set", "value": "/projections" },
+                              { "key": "crumb2", "kind": "set", "value": "tkitchen" },
+                              { "key": "crumb3", "kind": "set", "value": "Plan v4" }
+                            ]
+                          },
+                          "className": "h-7 px-2.5 text-xs text-muted-foreground",
+                          "label": "Projections (3)",
+                          "size": "sm",
+                          "type": "button",
+                          "variant": "ghost",
+                          "when": { "equals": "board", "key": "app" }
+                        },
+                        {
+                          "action": {
+                            "kind": "batch",
+                            "steps": [
+                              { "key": "app", "kind": "set", "value": "projections" },
+                              { "key": "appLabel", "kind": "set", "value": "Projections" },
+                              { "key": "mountPath", "kind": "set", "value": "/projections" },
+                              { "key": "crumb2", "kind": "set", "value": "tkitchen" },
+                              { "key": "crumb3", "kind": "set", "value": "Plan v4" }
+                            ]
+                          },
+                          "className": "h-7 px-2.5 text-xs text-muted-foreground",
+                          "label": "Projections (3)",
+                          "size": "sm",
+                          "type": "button",
+                          "variant": "ghost",
+                          "when": { "equals": "ui-kit", "key": "app" }
+                        },
+                        {
+                          "action": {
+                            "kind": "batch",
+                            "steps": [
+                              { "key": "app", "kind": "set", "value": "projections" },
+                              { "key": "appLabel", "kind": "set", "value": "Projections" },
+                              { "key": "mountPath", "kind": "set", "value": "/projections" },
+                              { "key": "crumb2", "kind": "set", "value": "tkitchen" },
+                              { "key": "crumb3", "kind": "set", "value": "Plan v4" }
+                            ]
+                          },
+                          "className": "h-7 px-2.5 text-xs text-muted-foreground",
+                          "label": "Projections (3)",
+                          "size": "sm",
+                          "type": "button",
+                          "variant": "ghost",
+                          "when": { "equals": "memory", "key": "app" }
+                        },
+                        {
+                          "action": {
+                            "kind": "batch",
+                            "steps": [
+                              { "key": "app", "kind": "set", "value": "ui-kit" },
+                              { "key": "appLabel", "kind": "set", "value": "UI Kit" },
+                              { "key": "mountPath", "kind": "set", "value": "/ui-kit" },
+                              { "key": "crumb2", "kind": "set", "value": "Mockups Studio" },
+                              { "key": "crumb3", "kind": "set", "value": "fabric-navigation-breadcrumb" }
+                            ]
+                          },
+                          "className": "h-7 px-2.5 text-xs",
+                          "label": "UI Kit",
+                          "size": "sm",
+                          "type": "button",
+                          "variant": "secondary",
+                          "when": { "equals": "ui-kit", "key": "app" }
+                        },
+                        {
+                          "action": {
+                            "kind": "batch",
+                            "steps": [
+                              { "key": "app", "kind": "set", "value": "ui-kit" },
+                              { "key": "appLabel", "kind": "set", "value": "UI Kit" },
+                              { "key": "mountPath", "kind": "set", "value": "/ui-kit" },
+                              { "key": "crumb2", "kind": "set", "value": "Mockups Studio" },
+                              { "key": "crumb3", "kind": "set", "value": "fabric-navigation-breadcrumb" }
+                            ]
+                          },
+                          "className": "h-7 px-2.5 text-xs text-muted-foreground",
+                          "label": "UI Kit",
+                          "size": "sm",
+                          "type": "button",
+                          "variant": "ghost",
+                          "when": { "equals": "board", "key": "app" }
+                        },
+                        {
+                          "action": {
+                            "kind": "batch",
+                            "steps": [
+                              { "key": "app", "kind": "set", "value": "ui-kit" },
+                              { "key": "appLabel", "kind": "set", "value": "UI Kit" },
+                              { "key": "mountPath", "kind": "set", "value": "/ui-kit" },
+                              { "key": "crumb2", "kind": "set", "value": "Mockups Studio" },
+                              { "key": "crumb3", "kind": "set", "value": "fabric-navigation-breadcrumb" }
+                            ]
+                          },
+                          "className": "h-7 px-2.5 text-xs text-muted-foreground",
+                          "label": "UI Kit",
+                          "size": "sm",
+                          "type": "button",
+                          "variant": "ghost",
+                          "when": { "equals": "projections", "key": "app" }
+                        },
+                        {
+                          "action": {
+                            "kind": "batch",
+                            "steps": [
+                              { "key": "app", "kind": "set", "value": "ui-kit" },
+                              { "key": "appLabel", "kind": "set", "value": "UI Kit" },
+                              { "key": "mountPath", "kind": "set", "value": "/ui-kit" },
+                              { "key": "crumb2", "kind": "set", "value": "Mockups Studio" },
+                              { "key": "crumb3", "kind": "set", "value": "fabric-navigation-breadcrumb" }
+                            ]
+                          },
+                          "className": "h-7 px-2.5 text-xs text-muted-foreground",
+                          "label": "UI Kit",
+                          "size": "sm",
+                          "type": "button",
+                          "variant": "ghost",
+                          "when": { "equals": "memory", "key": "app" }
+                        },
+                        {
+                          "children": [
+                            {
+                              "action": {
+                                "kind": "batch",
+                                "steps": [
+                                  { "key": "app", "kind": "set", "value": "memory" },
+                                  { "key": "appLabel", "kind": "set", "value": "Memory" },
+                                  { "key": "mountPath", "kind": "set", "value": "/memory" },
+                                  { "key": "crumb2", "kind": "set", "value": "Pulse & Lessons" },
+                                  { "key": "crumb3", "kind": "set", "value": "Event #e92a" }
+                                ]
+                              },
+                              "className": "h-7 px-2.5 text-xs",
+                              "label": "Memory (Private)",
+                              "size": "sm",
+                              "type": "button",
+                              "variant": "secondary",
+                              "when": { "equals": "memory", "key": "app" }
+                            },
+                            {
+                              "action": {
+                                "kind": "batch",
+                                "steps": [
+                                  { "key": "app", "kind": "set", "value": "memory" },
+                                  { "key": "appLabel", "kind": "set", "value": "Memory" },
+                                  { "key": "mountPath", "kind": "set", "value": "/memory" },
+                                  { "key": "crumb2", "kind": "set", "value": "Pulse & Lessons" },
+                                  { "key": "crumb3", "kind": "set", "value": "Event #e92a" }
+                                ]
+                              },
+                              "className": "h-7 px-2.5 text-xs text-muted-foreground",
+                              "label": "Memory (Private)",
+                              "size": "sm",
+                              "type": "button",
+                              "variant": "ghost",
+                              "when": { "equals": "board", "key": "app" }
+                            },
+                            {
+                              "action": {
+                                "kind": "batch",
+                                "steps": [
+                                  { "key": "app", "kind": "set", "value": "memory" },
+                                  { "key": "appLabel", "kind": "set", "value": "Memory" },
+                                  { "key": "mountPath", "kind": "set", "value": "/memory" },
+                                  { "key": "crumb2", "kind": "set", "value": "Pulse & Lessons" },
+                                  { "key": "crumb3", "kind": "set", "value": "Event #e92a" }
+                                ]
+                              },
+                              "className": "h-7 px-2.5 text-xs text-muted-foreground",
+                              "label": "Memory (Private)",
+                              "size": "sm",
+                              "type": "button",
+                              "variant": "ghost",
+                              "when": { "equals": "projections", "key": "app" }
+                            },
+                            {
+                              "action": {
+                                "kind": "batch",
+                                "steps": [
+                                  { "key": "app", "kind": "set", "value": "memory" },
+                                  { "key": "appLabel", "kind": "set", "value": "Memory" },
+                                  { "key": "mountPath", "kind": "set", "value": "/memory" },
+                                  { "key": "crumb2", "kind": "set", "value": "Pulse & Lessons" },
+                                  { "key": "crumb3", "kind": "set", "value": "Event #e92a" }
+                                ]
+                              },
+                              "className": "h-7 px-2.5 text-xs text-muted-foreground",
+                              "label": "Memory (Private)",
+                              "size": "sm",
+                              "type": "button",
+                              "variant": "ghost",
+                              "when": { "equals": "ui-kit", "key": "app" }
+                            }
+                          ],
+                          "gap": "sm",
+                          "type": "row",
+                          "when": { "equals": "owner", "key": "role" }
+                        }
+                      ],
+                      "gap": "sm",
+                      "type": "row"
+                    },
+                    {
+                      "children": [
+                        {
+                          "label": "Owner",
+                          "type": "badge",
+                          "variant": "secondary",
+                          "when": { "equals": "owner", "key": "role" }
+                        },
+                        {
+                          "label": "Team",
+                          "type": "badge",
+                          "variant": "outline",
+                          "when": { "equals": "team", "key": "role" }
+                        },
+                        {
+                          "content": "thonghuynh1",
+                          "tone": "muted",
+                          "type": "text"
+                        },
+                        {
+                          "className": "h-7 px-2.5 text-xs",
+                          "label": "Theme",
+                          "size": "sm",
+                          "type": "button",
+                          "variant": "outline"
+                        }
+                      ],
+                      "gap": "sm",
+                      "type": "row"
+                    }
+                  ],
+                  "className": "border-b border-border bg-background px-4 py-2.5",
+                  "justify": "between",
+                  "type": "row"
+                },
+                {
+                  "children": [
+                    {
+                      "children": [
+                        {
+                          "action": {
+                            "kind": "batch",
+                            "steps": [
+                              { "key": "app", "kind": "set", "value": "board" },
+                              { "key": "appLabel", "kind": "set", "value": "Waiter Board" },
+                              { "key": "mountPath", "kind": "set", "value": "/" },
+                              { "key": "depth", "kind": "set", "value": "root" }
+                            ]
+                          },
+                          "className": "h-6 px-1.5 text-xs text-muted-foreground hover:text-foreground",
+                          "label": "Fabric",
+                          "size": "sm",
+                          "type": "button",
+                          "variant": "ghost"
+                        },
+                        { "content": "/", "tone": "muted", "type": "text" },
+                        {
+                          "className": "px-1 text-xs font-semibold text-foreground",
+                          "content": "{{appLabel}}",
+                          "type": "text",
+                          "when": { "equals": "root", "key": "depth" }
+                        },
+                        {
+                          "action": { "key": "depth", "kind": "set", "value": "root" },
+                          "className": "h-6 px-1.5 text-xs text-muted-foreground hover:text-foreground",
+                          "label": "{{appLabel}}",
+                          "size": "sm",
+                          "type": "button",
+                          "variant": "ghost",
+                          "when": { "equals": "sub", "key": "depth" }
+                        },
+                        {
+                          "action": { "key": "depth", "kind": "set", "value": "root" },
+                          "className": "h-6 px-1.5 text-xs text-muted-foreground hover:text-foreground",
+                          "label": "{{appLabel}}",
+                          "size": "sm",
+                          "type": "button",
+                          "variant": "ghost",
+                          "when": { "equals": "deep", "key": "depth" }
+                        },
+                        {
+                          "children": [
+                            { "content": "/", "tone": "muted", "type": "text" },
+                            {
+                              "className": "px-1 text-xs font-semibold text-foreground",
+                              "content": "{{crumb2}}",
+                              "type": "text"
+                            }
+                          ],
+                          "gap": "sm",
+                          "type": "row",
+                          "when": { "equals": "sub", "key": "depth" }
+                        },
+                        {
+                          "children": [
+                            { "content": "/", "tone": "muted", "type": "text" },
+                            {
+                              "action": { "key": "depth", "kind": "set", "value": "sub" },
+                              "className": "h-6 px-1.5 text-xs text-muted-foreground hover:text-foreground",
+                              "label": "{{crumb2}}",
+                              "size": "sm",
+                              "type": "button",
+                              "variant": "ghost"
+                            },
+                            { "content": "/", "tone": "muted", "type": "text" },
+                            {
+                              "className": "px-1 text-xs font-semibold text-foreground",
+                              "content": "{{crumb3}}",
+                              "type": "text"
+                            }
+                          ],
+                          "gap": "sm",
+                          "type": "row",
+                          "when": { "equals": "deep", "key": "depth" }
+                        }
+                      ],
+                      "gap": "sm",
+                      "type": "row"
+                    },
+                    {
+                      "children": [
+                        {
+                          "content": "{{mountPath}}",
+                          "tone": "mono",
+                          "type": "text"
+                        },
+                        {
+                          "className": "h-7 px-2.5 text-xs",
+                          "label": "+ New Card",
+                          "size": "sm",
+                          "type": "button",
+                          "variant": "default",
+                          "when": { "equals": "board", "key": "app" }
+                        },
+                        {
+                          "className": "h-7 px-2.5 text-xs",
+                          "label": "Open Snapshot",
+                          "size": "sm",
+                          "type": "button",
+                          "variant": "outline",
+                          "when": { "equals": "projections", "key": "app" }
+                        },
+                        {
+                          "className": "h-7 px-2.5 text-xs",
+                          "label": "Copy TSX",
+                          "size": "sm",
+                          "type": "button",
+                          "variant": "outline",
+                          "when": { "equals": "ui-kit", "key": "app" }
+                        },
+                        {
+                          "className": "h-7 px-2.5 text-xs",
+                          "label": "Sync Fast",
+                          "size": "sm",
+                          "type": "button",
+                          "variant": "outline",
+                          "when": { "equals": "memory", "key": "app" }
+                        }
+                      ],
+                      "gap": "sm",
+                      "type": "row"
+                    }
+                  ],
+                  "className": "border-b border-border bg-[var(--surface-header)]/50 px-4 py-1.5",
+                  "justify": "between",
+                  "type": "row"
+                }
+              ],
+              "gap": "sm",
+              "className": "gap-0",
+              "type": "stack",
+              "when": { "equals": "two-row", "key": "layout" }
+            },
+            {
+              "children": [
+                {
+                  "children": [
+                    {
+                      "className": "text-sm font-semibold tracking-tight",
+                      "content": "Fabric",
+                      "tone": "heading",
+                      "type": "text"
+                    },
+                    { "content": "/", "tone": "muted", "type": "text" },
+                    {
+                      "bind": "app",
+                      "className": "w-44",
+                      "options": [
+                        { "label": "Waiter Board (/)", "value": "board" },
+                        { "label": "Projections (/projections)", "value": "projections" },
+                        { "label": "UI Kit (/ui-kit)", "value": "ui-kit" },
+                        { "label": "Memory (/memory · Private)", "value": "memory" }
+                      ],
+                      "placeholder": "Switch app...",
+                      "type": "dropdown",
+                      "when": { "equals": "owner", "key": "role" }
+                    },
+                    {
+                      "bind": "app",
+                      "className": "w-44",
+                      "options": [
+                        { "label": "Waiter Board (/)", "value": "board" },
+                        { "label": "Projections (/projections)", "value": "projections" },
+                        { "label": "UI Kit (/ui-kit)", "value": "ui-kit" }
+                      ],
+                      "placeholder": "Switch app...",
+                      "type": "dropdown",
+                      "when": { "equals": "team", "key": "role" }
+                    },
+                    {
+                      "children": [
+                        { "content": "/", "tone": "muted", "type": "text" },
+                        {
+                          "className": "px-1 text-xs font-semibold text-foreground",
+                          "content": "{{crumb2}}",
+                          "type": "text"
+                        }
+                      ],
+                      "gap": "sm",
+                      "type": "row",
+                      "when": { "equals": "sub", "key": "depth" }
+                    },
+                    {
+                      "children": [
+                        { "content": "/", "tone": "muted", "type": "text" },
+                        {
+                          "action": { "key": "depth", "kind": "set", "value": "sub" },
+                          "className": "h-6 px-1.5 text-xs text-muted-foreground hover:text-foreground",
+                          "label": "{{crumb2}}",
+                          "size": "sm",
+                          "type": "button",
+                          "variant": "ghost"
+                        },
+                        { "content": "/", "tone": "muted", "type": "text" },
+                        {
+                          "className": "px-1 text-xs font-semibold text-foreground",
+                          "content": "{{crumb3}}",
+                          "type": "text"
+                        }
+                      ],
+                      "gap": "sm",
+                      "type": "row",
+                      "when": { "equals": "deep", "key": "depth" }
+                    }
+                  ],
+                  "gap": "sm",
+                  "type": "row"
+                },
+                {
+                  "children": [
+                    {
+                      "label": "3 plans",
+                      "type": "badge",
+                      "variant": "info"
+                    },
+                    {
+                      "label": "Owner",
+                      "type": "badge",
+                      "variant": "secondary",
+                      "when": { "equals": "owner", "key": "role" }
+                    },
+                    {
+                      "label": "Team",
+                      "type": "badge",
+                      "variant": "outline",
+                      "when": { "equals": "team", "key": "role" }
+                    },
+                    {
+                      "className": "h-7 px-2.5 text-xs",
+                      "label": "Theme",
+                      "size": "sm",
+                      "type": "button",
+                      "variant": "outline"
+                    }
+                  ],
+                  "gap": "sm",
+                  "type": "row"
+                }
+              ],
+              "className": "border-b border-border bg-background px-4 py-2.5",
+              "justify": "between",
+              "type": "row",
+              "when": { "equals": "single-row", "key": "layout" }
+            },
+            {
+              "children": [
+                {
+                  "children": [
+                    {
+                      "children": [
+                        {
+                          "className": "text-sm font-semibold tracking-tight",
+                          "content": "Fabric",
+                          "tone": "heading",
+                          "type": "text"
+                        },
+                        {
+                          "className": "mx-1 text-border",
+                          "content": "|",
+                          "tone": "muted",
+                          "type": "text"
+                        },
+                        {
+                          "action": {
+                            "kind": "batch",
+                            "steps": [
+                              { "key": "app", "kind": "set", "value": "board" },
+                              { "key": "appLabel", "kind": "set", "value": "Waiter Board" },
+                              { "key": "mountPath", "kind": "set", "value": "/" },
+                              { "key": "crumb2", "kind": "set", "value": "Order #418" },
+                              { "key": "crumb3", "kind": "set", "value": "Plan Diff" }
+                            ]
+                          },
+                          "className": "h-7 px-2.5 text-xs",
+                          "label": "Board",
+                          "size": "sm",
+                          "type": "button",
+                          "variant": "secondary",
+                          "when": { "equals": "board", "key": "app" }
+                        },
+                        {
+                          "action": {
+                            "kind": "batch",
+                            "steps": [
+                              { "key": "app", "kind": "set", "value": "board" },
+                              { "key": "appLabel", "kind": "set", "value": "Waiter Board" },
+                              { "key": "mountPath", "kind": "set", "value": "/" },
+                              { "key": "crumb2", "kind": "set", "value": "Order #418" },
+                              { "key": "crumb3", "kind": "set", "value": "Plan Diff" }
+                            ]
+                          },
+                          "className": "h-7 px-2.5 text-xs text-muted-foreground",
+                          "label": "Board",
+                          "size": "sm",
+                          "type": "button",
+                          "variant": "ghost",
+                          "when": { "equals": "projections", "key": "app" }
+                        },
+                        {
+                          "action": {
+                            "kind": "batch",
+                            "steps": [
+                              { "key": "app", "kind": "set", "value": "board" },
+                              { "key": "appLabel", "kind": "set", "value": "Waiter Board" },
+                              { "key": "mountPath", "kind": "set", "value": "/" },
+                              { "key": "crumb2", "kind": "set", "value": "Order #418" },
+                              { "key": "crumb3", "kind": "set", "value": "Plan Diff" }
+                            ]
+                          },
+                          "className": "h-7 px-2.5 text-xs text-muted-foreground",
+                          "label": "Board",
+                          "size": "sm",
+                          "type": "button",
+                          "variant": "ghost",
+                          "when": { "equals": "ui-kit", "key": "app" }
+                        },
+                        {
+                          "action": {
+                            "kind": "batch",
+                            "steps": [
+                              { "key": "app", "kind": "set", "value": "board" },
+                              { "key": "appLabel", "kind": "set", "value": "Waiter Board" },
+                              { "key": "mountPath", "kind": "set", "value": "/" },
+                              { "key": "crumb2", "kind": "set", "value": "Order #418" },
+                              { "key": "crumb3", "kind": "set", "value": "Plan Diff" }
+                            ]
+                          },
+                          "className": "h-7 px-2.5 text-xs text-muted-foreground",
+                          "label": "Board",
+                          "size": "sm",
+                          "type": "button",
+                          "variant": "ghost",
+                          "when": { "equals": "memory", "key": "app" }
+                        },
+                        {
+                          "action": {
+                            "kind": "batch",
+                            "steps": [
+                              { "key": "app", "kind": "set", "value": "projections" },
+                              { "key": "appLabel", "kind": "set", "value": "Projections" },
+                              { "key": "mountPath", "kind": "set", "value": "/projections" },
+                              { "key": "crumb2", "kind": "set", "value": "tkitchen" },
+                              { "key": "crumb3", "kind": "set", "value": "Plan v4" }
+                            ]
+                          },
+                          "className": "h-7 px-2.5 text-xs",
+                          "label": "Projections (3)",
+                          "size": "sm",
+                          "type": "button",
+                          "variant": "secondary",
+                          "when": { "equals": "projections", "key": "app" }
+                        },
+                        {
+                          "action": {
+                            "kind": "batch",
+                            "steps": [
+                              { "key": "app", "kind": "set", "value": "projections" },
+                              { "key": "appLabel", "kind": "set", "value": "Projections" },
+                              { "key": "mountPath", "kind": "set", "value": "/projections" },
+                              { "key": "crumb2", "kind": "set", "value": "tkitchen" },
+                              { "key": "crumb3", "kind": "set", "value": "Plan v4" }
+                            ]
+                          },
+                          "className": "h-7 px-2.5 text-xs text-muted-foreground",
+                          "label": "Projections (3)",
+                          "size": "sm",
+                          "type": "button",
+                          "variant": "ghost",
+                          "when": { "equals": "board", "key": "app" }
+                        },
+                        {
+                          "action": {
+                            "kind": "batch",
+                            "steps": [
+                              { "key": "app", "kind": "set", "value": "projections" },
+                              { "key": "appLabel", "kind": "set", "value": "Projections" },
+                              { "key": "mountPath", "kind": "set", "value": "/projections" },
+                              { "key": "crumb2", "kind": "set", "value": "tkitchen" },
+                              { "key": "crumb3", "kind": "set", "value": "Plan v4" }
+                            ]
+                          },
+                          "className": "h-7 px-2.5 text-xs text-muted-foreground",
+                          "label": "Projections (3)",
+                          "size": "sm",
+                          "type": "button",
+                          "variant": "ghost",
+                          "when": { "equals": "ui-kit", "key": "app" }
+                        },
+                        {
+                          "action": {
+                            "kind": "batch",
+                            "steps": [
+                              { "key": "app", "kind": "set", "value": "projections" },
+                              { "key": "appLabel", "kind": "set", "value": "Projections" },
+                              { "key": "mountPath", "kind": "set", "value": "/projections" },
+                              { "key": "crumb2", "kind": "set", "value": "tkitchen" },
+                              { "key": "crumb3", "kind": "set", "value": "Plan v4" }
+                            ]
+                          },
+                          "className": "h-7 px-2.5 text-xs text-muted-foreground",
+                          "label": "Projections (3)",
+                          "size": "sm",
+                          "type": "button",
+                          "variant": "ghost",
+                          "when": { "equals": "memory", "key": "app" }
+                        },
+                        {
+                          "bind": "overflowMount",
+                          "className": "w-44",
+                          "options": [
+                            { "label": "UI Kit (/ui-kit)", "value": "/ui-kit" },
+                            { "label": "Memory (/memory · Private)", "value": "/memory" },
+                            { "label": "Custom Lab (/lab · Owner)", "value": "/lab" }
+                          ],
+                          "placeholder": "More apps (+3)...",
+                          "type": "dropdown",
+                          "when": { "equals": "owner", "key": "role" }
+                        },
+                        {
+                          "bind": "overflowMount",
+                          "className": "w-40",
+                          "options": [{ "label": "UI Kit (/ui-kit)", "value": "/ui-kit" }],
+                          "placeholder": "More apps (+1)...",
+                          "type": "dropdown",
+                          "when": { "equals": "team", "key": "role" }
+                        }
+                      ],
+                      "gap": "sm",
+                      "type": "row"
+                    },
+                    {
+                      "children": [
+                        {
+                          "label": "Owner",
+                          "type": "badge",
+                          "variant": "secondary",
+                          "when": { "equals": "owner", "key": "role" }
+                        },
+                        {
+                          "label": "Team",
+                          "type": "badge",
+                          "variant": "outline",
+                          "when": { "equals": "team", "key": "role" }
+                        },
+                        {
+                          "className": "h-7 px-2.5 text-xs",
+                          "label": "Theme",
+                          "size": "sm",
+                          "type": "button",
+                          "variant": "outline"
+                        }
+                      ],
+                      "gap": "sm",
+                      "type": "row"
+                    }
+                  ],
+                  "className": "border-b border-border bg-background px-4 py-2.5",
+                  "justify": "between",
+                  "type": "row"
+                },
+                {
+                  "children": [
+                    {
+                      "children": [
+                        {
+                          "action": {
+                            "kind": "batch",
+                            "steps": [
+                              { "key": "app", "kind": "set", "value": "board" },
+                              { "key": "appLabel", "kind": "set", "value": "Waiter Board" },
+                              { "key": "mountPath", "kind": "set", "value": "/" },
+                              { "key": "depth", "kind": "set", "value": "root" }
+                            ]
+                          },
+                          "className": "h-6 px-1.5 text-xs text-muted-foreground hover:text-foreground",
+                          "label": "Fabric",
+                          "size": "sm",
+                          "type": "button",
+                          "variant": "ghost"
+                        },
+                        { "content": "›", "tone": "muted", "type": "text" },
+                        {
+                          "className": "px-1 text-xs font-semibold text-foreground",
+                          "content": "{{appLabel}}",
+                          "type": "text",
+                          "when": { "equals": "root", "key": "depth" }
+                        },
+                        {
+                          "action": { "key": "depth", "kind": "set", "value": "root" },
+                          "className": "h-6 px-1.5 text-xs text-muted-foreground hover:text-foreground",
+                          "label": "{{appLabel}}",
+                          "size": "sm",
+                          "type": "button",
+                          "variant": "ghost",
+                          "when": { "equals": "sub", "key": "depth" }
+                        },
+                        {
+                          "action": { "key": "depth", "kind": "set", "value": "root" },
+                          "className": "h-6 px-1.5 text-xs text-muted-foreground hover:text-foreground",
+                          "label": "{{appLabel}}",
+                          "size": "sm",
+                          "type": "button",
+                          "variant": "ghost",
+                          "when": { "equals": "deep", "key": "depth" }
+                        },
+                        {
+                          "children": [
+                            { "content": "›", "tone": "muted", "type": "text" },
+                            {
+                              "className": "px-1 text-xs font-semibold text-foreground",
+                              "content": "{{crumb2}}",
+                              "type": "text"
+                            }
+                          ],
+                          "gap": "sm",
+                          "type": "row",
+                          "when": { "equals": "sub", "key": "depth" }
+                        },
+                        {
+                          "children": [
+                            { "content": "›", "tone": "muted", "type": "text" },
+                            {
+                              "action": { "key": "depth", "kind": "set", "value": "sub" },
+                              "className": "h-6 px-1.5 text-xs text-muted-foreground hover:text-foreground",
+                              "label": "{{crumb2}}",
+                              "size": "sm",
+                              "type": "button",
+                              "variant": "ghost"
+                            },
+                            { "content": "›", "tone": "muted", "type": "text" },
+                            {
+                              "className": "px-1 text-xs font-semibold text-foreground",
+                              "content": "{{crumb3}}",
+                              "type": "text"
+                            }
+                          ],
+                          "gap": "sm",
+                          "type": "row",
+                          "when": { "equals": "deep", "key": "depth" }
+                        }
+                      ],
+                      "gap": "sm",
+                      "type": "row"
+                    },
+                    {
+                      "content": "Pinned: 2 · Overflow: {{overflowMount}}",
+                      "tone": "mono",
+                      "type": "text"
+                    }
+                  ],
+                  "className": "border-b border-border bg-[var(--surface-header)]/50 px-4 py-1.5",
+                  "justify": "between",
+                  "type": "row"
+                }
+              ],
+              "className": "gap-0",
+              "gap": "sm",
+              "type": "stack",
+              "when": { "equals": "hybrid", "key": "layout" }
+            },
+            {
+              "children": [
+                {
+                  "description": "Gate 2 (Viewer Visibility) hides owner-only mounts such as /memory from the nav bar for team viewers, and Boot enforces 403 server-side.",
+                  "title": "Team view active — owner-only mount /memory is hidden",
+                  "type": "alert",
+                  "variant": "info",
+                  "when": { "equals": "team", "key": "role" }
+                },
+                {
+                  "children": [
+                    {
+                      "badge": { "label": "Todo (2)", "variant": "outline" },
+                      "children": [
+                        { "content": "Shared TopNav + Breadcrumb primitives", "type": "text" },
+                        { "content": "Move projections.js to code-viewer", "tone": "muted", "type": "text" }
+                      ],
+                      "size": "sm",
+                      "title": "Todo",
+                      "type": "card"
+                    },
+                    {
+                      "badge": { "label": "Doing (1)", "variant": "info" },
+                      "children": [
+                        { "content": "Order #418 — Shared UI Workbench", "type": "text" },
+                        { "label": "Plan linked", "type": "badge", "variant": "success" }
+                      ],
+                      "size": "sm",
+                      "title": "Doing",
+                      "type": "card"
+                    },
+                    {
+                      "badge": { "label": "Done (3)", "variant": "success" },
+                      "children": [
+                        { "content": "Mode C2 aiNho self-publish (/memory)", "type": "text" },
+                        { "content": "3-Gate Fabric Permission Model", "tone": "muted", "type": "text" }
+                      ],
+                      "size": "sm",
+                      "title": "Done",
+                      "type": "card"
+                    }
+                  ],
+                  "cols": 3,
+                  "type": "grid",
+                  "when": { "equals": "board", "key": "app" }
+                },
+                {
+                  "children": [
+                    {
+                      "badge": { "label": "3 plans", "variant": "info" },
+                      "children": [
+                        {
+                          "content": "Live plan diffs and architecture projections served from /projections.",
+                          "tone": "muted",
+                          "type": "text"
+                        }
+                      ],
+                      "size": "sm",
+                      "title": "Projections — tkitchen / Plan v4",
+                      "type": "card"
+                    }
+                  ],
+                  "cols": 1,
+                  "type": "grid",
+                  "when": { "equals": "projections", "key": "app" }
+                },
+                {
+                  "children": [
+                    {
+                      "badge": { "label": "Workbench", "variant": "secondary" },
+                      "children": [
+                        {
+                          "content": "Primitives, tokens, and Mockups Studio mounted at /ui-kit — no floating back pill needed once TopNav + Breadcrumb wrap the shell.",
+                          "tone": "muted",
+                          "type": "text"
+                        }
+                      ],
+                      "size": "sm",
+                      "title": "UI Kit — Mockups Studio",
+                      "type": "card"
+                    }
+                  ],
+                  "cols": 1,
+                  "type": "grid",
+                  "when": { "equals": "ui-kit", "key": "app" }
+                },
+                {
+                  "children": [
+                    {
+                      "badge": { "label": "Mode C2 · R2", "variant": "success" },
+                      "children": [
+                        {
+                          "content": "Personal session viewer and Pulse & Lessons mounted at /memory (owner-only).",
+                          "tone": "muted",
+                          "type": "text"
+                        }
+                      ],
+                      "size": "sm",
+                      "title": "aiNho Memory — Pulse & Lessons",
+                      "type": "card"
+                    }
+                  ],
+                  "cols": 1,
+                  "type": "grid",
+                  "when": { "equals": "memory", "key": "app" }
+                }
+              ],
+              "className": "bg-[var(--surface-canvas)] p-4",
+              "gap": "md",
+              "type": "stack"
+            }
+          ],
+          "className": "gap-0 overflow-hidden rounded-xl border border-border shadow-xs",
+          "gap": "sm",
+          "type": "stack"
+        },
+        {
+          "badge": {
+            "label": "Dumb Primitives",
+            "variant": "success"
+          },
+          "children": [
+            {
+              "columns": ["Primitive in tstack-ui-kit", "Exports", "Responsibility"],
+              "rows": [
+                [
+                  "Breadcrumb",
+                  "Breadcrumb, BreadcrumbList, BreadcrumbItem, BreadcrumbLink, BreadcrumbPage, BreadcrumbSeparator, BreadcrumbEllipsis",
+                  "Pure accessible <nav aria-label='breadcrumb'> + <ol> trail with className overrides. Zero routing lock-in."
+                ],
+                [
+                  "TopNav",
+                  "TopNav, TopNavBrand, TopNavLinks, TopNavItem, TopNavActions",
+                  "Shared sticky top app bar with active-state styling and responsive wrapping. Apps feed items from GET /_kernel/apps or static props."
+                ]
+              ],
+              "type": "table"
+            }
+          ],
+          "description": "Keep tstack-ui-kit 100% dumb and app-agnostic. Each app passes its items (or reads GET /_kernel/apps) so standalone mode and Fabric mode both work cleanly.",
+          "size": "sm",
+          "title": "Proposed Primitives to Add to tstack-ui-kit",
+          "type": "card"
+        }
+      ],
+      "gap": "md",
+      "type": "stack"
+    },
+    "schemaVersion": "1.0",
+    "state": {
+      "app": "board",
+      "appLabel": "Waiter Board",
+      "crumb2": "Order #418",
+      "crumb3": "Plan Diff",
+      "depth": "sub",
+      "layout": "two-row",
+      "mountPath": "/",
+      "overflowMount": "/ui-kit",
+      "role": "owner"
+    }
+  },
+  "history": []
+}

@@ -1,19 +1,12 @@
-import {
-  Accordion,
-  AccordionContent,
-  AccordionItem,
-  AccordionTrigger,
-  Badge,
-  ThemeToggle,
-  cn,
-  useTheme,
-} from "../index.ts";
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger, Badge, cn } from "../index.ts";
 import {
   AccordionSection,
   AlertsSection,
   DropdownSection,
   EmptyStateSection,
+  NavigationSection,
   OverlaysAndGroupsSection,
+  PreviewHeader,
 } from "./primitives-feedback-story.tsx";
 import {
   BadgesSection,
@@ -57,6 +50,7 @@ type StoryId =
   | "dropdown"
   | "empty-state"
   | "inputs"
+  | "navigation"
   | "projection-graph"
   | "resizable"
   | "segmented"
@@ -99,6 +93,7 @@ const STORIES: readonly StoryEntry[] = [
   { group: "Forms & Controls", id: "selection", label: "Select & MultiSelect" },
   { group: "Layout & Data", id: "accordion", label: "Accordion" },
   { group: "Layout & Data", id: "card", label: "Card" },
+  { group: "Layout & Data", id: "navigation", label: "TopNav & Breadcrumb" },
   { group: "Layout & Data", id: "resizable", label: "Resizable" },
   { group: "Layout & Data", id: "table", label: "Table" },
   { group: "Layout & Data", id: "tabs", label: "Tabs & Toggle" },
@@ -123,21 +118,12 @@ function initialStoryFromHash(): StoryId {
   return "overview";
 }
 
-function PreviewHeader(): JSX.Element {
-  const { resolvedMode, theme } = useTheme();
-  return (
-    <header className="sticky top-0 z-20 flex h-12 shrink-0 items-center justify-between gap-3 border-b border-border bg-background/95 px-4 backdrop-blur-xs md:px-5">
-      <div className="flex flex-wrap items-center gap-2">
-        <span className="text-sm font-semibold tracking-tight text-foreground">tstack-ui-kit</span>
-        <Badge variant="info">{theme}</Badge>
-        <Badge variant="outline">{resolvedMode}</Badge>
-      </div>
-      <div className="flex items-center gap-2">
-        <span className="text-xs font-medium text-muted-foreground">Theme</span>
-        <ThemeToggle />
-      </div>
-    </header>
-  );
+function resolveStoryLabel(active: StoryId): string {
+  const matched = STORIES.find((entry) => entry.id === active);
+  if (matched) {
+    return matched.label;
+  }
+  return "Overview";
 }
 
 function sidebarItemClass(isActive: boolean): string {
@@ -203,6 +189,7 @@ function OverviewStory(): JSX.Element {
       <AlertsSection />
       <EmptyStateSection />
       <CardsSection />
+      <NavigationSection />
       <ResizableSection />
       <InputsSection />
       <FormControlsSection />
@@ -230,6 +217,7 @@ const STORY_RENDERERS: Readonly<Record<StoryId, () => JSX.Element>> = {
   "empty-state": () => <EmptyStateSection />,
   inputs: () => <InputsSection />,
   mockups: () => <MockupsStudioStory />,
+  navigation: () => <NavigationSection />,
   overlays: () => <OverlaysAndGroupsSection />,
   overview: () => <OverviewStory />,
   playground: () => <PlaygroundStory />,
@@ -276,9 +264,16 @@ function PreviewApp(): JSX.Element {
     }
   }
 
+  const activeLabel = resolveStoryLabel(active);
+
   return (
     <div className="flex min-h-screen w-full flex-col bg-background text-foreground md:h-screen md:overflow-hidden">
-      <PreviewHeader />
+      <PreviewHeader
+        activeLabel={activeLabel}
+        onSelectOverview={() => {
+          selectStory("overview");
+        }}
+      />
       <div className="flex min-h-0 w-full flex-1 flex-col md:flex-row">
         <aside
           aria-label="Component navigation"

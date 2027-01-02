@@ -39,6 +39,22 @@ interface BadgeProps extends ComponentProps<"span"> {
   readonly variant?: BadgeVariant;
 }
 declare function Badge({ className, variant, ...props }: BadgeProps): JSX.Element;
+type BreadcrumbProps = ComponentProps<"nav">;
+type BreadcrumbListProps = ComponentProps<"ol">;
+type BreadcrumbItemProps = ComponentProps<"li">;
+type BreadcrumbLinkProps = ComponentProps<"a">;
+type BreadcrumbButtonProps = ComponentProps<"button">;
+type BreadcrumbPageProps = ComponentProps<"span">;
+type BreadcrumbSeparatorProps = ComponentProps<"li">;
+type BreadcrumbEllipsisProps = ComponentProps<"span">;
+declare function Breadcrumb({ className, ...props }: BreadcrumbProps): JSX.Element;
+declare function BreadcrumbList({ className, ...props }: BreadcrumbListProps): JSX.Element;
+declare function BreadcrumbItem({ className, ...props }: BreadcrumbItemProps): JSX.Element;
+declare function BreadcrumbLink({ className, ...props }: BreadcrumbLinkProps): JSX.Element;
+declare function BreadcrumbButton({ className, type, ...props }: BreadcrumbButtonProps): JSX.Element;
+declare function BreadcrumbPage({ className, ...props }: BreadcrumbPageProps): JSX.Element;
+declare function BreadcrumbSeparator({ children, className, ...props }: BreadcrumbSeparatorProps): JSX.Element;
+declare function BreadcrumbEllipsis({ className, ...props }: BreadcrumbEllipsisProps): JSX.Element;
 type SeparatorOrientation = "horizontal" | "vertical";
 interface SeparatorProps extends ComponentProps<"div"> {
   readonly decorative?: boolean;
@@ -334,6 +350,22 @@ interface TooltipContentProps extends ComponentProps<"span"> {
 declare function Tooltip({ children, className, ...props }: TooltipProps): JSX.Element;
 declare function TooltipTrigger({ className, onBlur, onFocus, onMouseEnter, onMouseLeave, ...props }: ComponentProps<"span">): JSX.Element;
 declare function TooltipContent({ className, side, style, ...props }: TooltipContentProps): JSX.Element | null;
+type TopNavProps = ComponentProps<"header">;
+type TopNavBarProps = ComponentProps<"div">;
+type TopNavBrandProps = ComponentProps<"div">;
+type TopNavLinksProps = ComponentProps<"nav">;
+type TopNavActionsProps = ComponentProps<"div">;
+type TopNavSubBarProps = ComponentProps<"div">;
+interface TopNavItemProps extends ComponentProps<"a"> {
+  readonly active?: boolean;
+}
+declare function TopNav({ className, ...props }: TopNavProps): JSX.Element;
+declare function TopNavBar({ className, ...props }: TopNavBarProps): JSX.Element;
+declare function TopNavBrand({ className, ...props }: TopNavBrandProps): JSX.Element;
+declare function TopNavLinks({ className, ...props }: TopNavLinksProps): JSX.Element;
+declare function TopNavItem({ active, className, ...props }: TopNavItemProps): JSX.Element;
+declare function TopNavActions({ className, ...props }: TopNavActionsProps): JSX.Element;
+declare function TopNavSubBar({ className, ...props }: TopNavSubBarProps): JSX.Element;
 declare const TSTACK_THEME_STORAGE_KEY = "tstack-ui:theme";
 declare const themes: readonly [{
   readonly id: "projections";
@@ -368,5 +400,5 @@ type ClassDictionary = Readonly<Record<string, unknown>>;
 type ClassValue = ClassArray | ClassDictionary | string | number | bigint | boolean | null | undefined;
 type ClassArray = readonly ClassValue[];
 declare function cn(...inputs: readonly ClassValue[]): string;
-export { Accordion, AccordionContent, type AccordionContentProps, AccordionItem, type AccordionItemProps, type AccordionProps, AccordionTrigger, type AccordionTriggerProps, type AccordionType, Alert, AlertAction, AlertDescription, type AlertProps, AlertTitle, type AlertVariant, Badge, type BadgeProps, type BadgeVariant, Button, ButtonGroup, type ButtonGroupOrientation, type ButtonGroupProps, ButtonGroupSeparator, ButtonGroupText, type ButtonProps, type ButtonSize, type ButtonVariant, Card, CardContent, CardDescription, CardFooter, CardHeader, type CardProps, CardTitle, Checkbox, type CheckboxProps, type ClassValue, DeltaCounters, type DeltaCountersProps, Dialog, type DialogProps, type DialogSize, DiffBadge, type DiffBadgeProps, type DiffStatus, Dropdown, DropdownContent, type DropdownContentProps, DropdownEmpty, DropdownItem, type DropdownItemProps, DropdownLabel, type DropdownProps, DropdownSearch, type DropdownSearchProps, DropdownSeparator, DropdownTrigger, type DropdownTriggerProps, EmptyState, EmptyStateAction, EmptyStateDescription, EmptyStateIcon, type EmptyStateProps, type EmptyStateSize, EmptyStateTitle, Input, type InputProps, Label, type LabelProps, MultiSelect, type MultiSelectProps, Popover, PopoverContent, type PopoverContentProps, PopoverDescription, PopoverHeader, type PopoverProps, PopoverTitle, PopoverTrigger, type PopoverTriggerProps, ProjectionCanvas, type ProjectionEdgeSpec, type ProjectionEdgeStatus, ProjectionEntity, type ProjectionEntityProps, type ProjectionEntityStatus, ProjectionFrame, ProjectionGraph, type ProjectionGraphProps, ProjectionLegend, ProjectionNode, type ProjectionNodeProps, ProjectionToolbar, Resizable, ResizableHandle, type ResizableHandleProps, type ResizableOrientation, ResizablePanel, type ResizablePanelProps, type ResizablePanelSlot, type ResizableProps, type ResolvedThemeMode, SearchInput, type SearchInputProps, SegmentedControl, SegmentedControlItem, type SegmentedControlItemProps, type SegmentedControlProps, Select, type SelectItemOption, type SelectProps, Separator, type SeparatorOrientation, type SeparatorProps, Slider, type SliderProps, type StoredThemeState, TSTACK_THEME_STORAGE_KEY, Table, TableBody, TableCaption, TableCell, TableFooter, TableHead, TableHeader, type TableProps, TableRow, Tabs, TabsContent, type TabsContentProps, TabsList, type TabsListProps, type TabsListVariant, type TabsProps, TabsTrigger, type TabsTriggerProps, Textarea, type TextareaProps, type ThemeContextValue, type ThemeId, type ThemeMode, ThemeProvider, type ThemeProviderProps, ThemeToggle, type ThemeToggleProps, Toggle, ToggleGroup, ToggleGroupItem, type ToggleGroupItemProps, type ToggleGroupProps, type ToggleProps, type ToggleSize, type ToggleVariant, Tooltip, TooltipContent, type TooltipContentProps, type TooltipProps, type TooltipSide, TooltipTrigger, applyStoredTheme, cn, parseStoredTheme, resolveDarkMode, themes, useTheme };
+export { Accordion, AccordionContent, type AccordionContentProps, AccordionItem, type AccordionItemProps, type AccordionProps, AccordionTrigger, type AccordionTriggerProps, type AccordionType, Alert, AlertAction, AlertDescription, type AlertProps, AlertTitle, type AlertVariant, Badge, type BadgeProps, type BadgeVariant, Breadcrumb, BreadcrumbButton, type BreadcrumbButtonProps, BreadcrumbEllipsis, type BreadcrumbEllipsisProps, BreadcrumbItem, type BreadcrumbItemProps, BreadcrumbLink, type BreadcrumbLinkProps, BreadcrumbList, type BreadcrumbListProps, BreadcrumbPage, type BreadcrumbPageProps, type BreadcrumbProps, BreadcrumbSeparator, type BreadcrumbSeparatorProps, Button, ButtonGroup, type ButtonGroupOrientation, type ButtonGroupProps, ButtonGroupSeparator, ButtonGroupText, type ButtonProps, type ButtonSize, type ButtonVariant, Card, CardContent, CardDescription, CardFooter, CardHeader, type CardProps, CardTitle, Checkbox, type CheckboxProps, type ClassValue, DeltaCounters, type DeltaCountersProps, Dialog, type DialogProps, type DialogSize, DiffBadge, type DiffBadgeProps, type DiffStatus, Dropdown, DropdownContent, type DropdownContentProps, DropdownEmpty, DropdownItem, type DropdownItemProps, DropdownLabel, type DropdownProps, DropdownSearch, type DropdownSearchProps, DropdownSeparator, DropdownTrigger, type DropdownTriggerProps, EmptyState, EmptyStateAction, EmptyStateDescription, EmptyStateIcon, type EmptyStateProps, type EmptyStateSize, EmptyStateTitle, Input, type InputProps, Label, type LabelProps, MultiSelect, type MultiSelectProps, Popover, PopoverContent, type PopoverContentProps, PopoverDescription, PopoverHeader, type PopoverProps, PopoverTitle, PopoverTrigger, type PopoverTriggerProps, ProjectionCanvas, type ProjectionEdgeSpec, type ProjectionEdgeStatus, ProjectionEntity, type ProjectionEntityProps, type ProjectionEntityStatus, ProjectionFrame, ProjectionGraph, type ProjectionGraphProps, ProjectionLegend, ProjectionNode, type ProjectionNodeProps, ProjectionToolbar, Resizable, ResizableHandle, type ResizableHandleProps, type ResizableOrientation, ResizablePanel, type ResizablePanelProps, type ResizablePanelSlot, type ResizableProps, type ResolvedThemeMode, SearchInput, type SearchInputProps, SegmentedControl, SegmentedControlItem, type SegmentedControlItemProps, type SegmentedControlProps, Select, type SelectItemOption, type SelectProps, Separator, type SeparatorOrientation, type SeparatorProps, Slider, type SliderProps, type StoredThemeState, TSTACK_THEME_STORAGE_KEY, Table, TableBody, TableCaption, TableCell, TableFooter, TableHead, TableHeader, type TableProps, TableRow, Tabs, TabsContent, type TabsContentProps, TabsList, type TabsListProps, type TabsListVariant, type TabsProps, TabsTrigger, type TabsTriggerProps, Textarea, type TextareaProps, type ThemeContextValue, type ThemeId, type ThemeMode, ThemeProvider, type ThemeProviderProps, ThemeToggle, type ThemeToggleProps, Toggle, ToggleGroup, ToggleGroupItem, type ToggleGroupItemProps, type ToggleGroupProps, type ToggleProps, type ToggleSize, type ToggleVariant, Tooltip, TooltipContent, type TooltipContentProps, type TooltipProps, type TooltipSide, TooltipTrigger, TopNav, TopNavActions, type TopNavActionsProps, TopNavBar, type TopNavBarProps, TopNavBrand, type TopNavBrandProps, TopNavItem, type TopNavItemProps, TopNavLinks, type TopNavLinksProps, type TopNavProps, TopNavSubBar, type TopNavSubBarProps, applyStoredTheme, cn, parseStoredTheme, resolveDarkMode, themes, useTheme };
 ```
